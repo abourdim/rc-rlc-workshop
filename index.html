@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RC circuit workshop</title>
+<meta name="claude:search" content="An interactive physics workshop about the RC circuit for students around 14. It opens with an introduction to the parts and a step-by-step explanation. Students flip a switch to charge and discharge an animated capacitor, compare it with a water tank, run a virtual signal generator (GBF) and oscilloscope, watch the phase shift (dephasage) on rotating arrows, plot their own points, hear a low-pass filter, use a line-by-line calculator, solve problems, read component codes, build a lab report and follow a real battery experiment. Bright yellow and plum lab simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1329);--ink:light-dark(#2b1740,#f6effc);--sun:light-dark(#ffd02e,#4a2a6b);--soft:light-dark(#f4ecfb,#2b1d3c);--line:light-dark(#8d7a9f,#9d8ab0);--hot:light-dark(#d1335b,#ff7d9b);--sea:light-dark(#1769c9,#6cb8ff);--btn:light-dark(#2b1740,#ffd02e);--btnt:light-dark(#fff,#2b1740)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band>*{max-width:1200px;margin-inline:auto}.sun{background:var(--sun)}.soft{background:var(--soft)}
+h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;line-height:1.08;font-weight:600;margin:0 0 .4em}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{max-width:66ch;margin:0 0 1em}.band>p{margin-inline:auto;max-width:1200px;padding-right:max(0px,calc(min(100vw - 10vw,1200px) - 66ch))}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:700 20px "Nunito Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--btn);border-radius:12px;background:none;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.main,button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+input[type=number],select{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 10px;width:100%}
+label{display:block;font-weight:700}[hidden]{display:none!important}label output{float:right}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(20px,3vw,40px)}
+.big{font:600 30px/1.1 Fredoka,sans-serif;display:block;font-variant-numeric:tabular-nums}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-block:14px}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+@media(min-width:760px){nav.scroll{flex-wrap:wrap;gap:0 20px}}#recap .parts{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>#top{padding-top:28px}#top .two{align-items:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}nav{display:flex;gap:20px;margin-bottom:22px!important}nav a{color:inherit;font-weight:700;padding-block:10px}.wire{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#sw{transition:transform .25s}.panel{background:var(--bg);border-radius:22px;padding:16px}</style>
+<header id="top" class="band sun">
+<nav class="scroll" aria-label="Sections"><a href="#intro">Start here</a><a href="#steps">Step by step</a><a href="#water">Water</a><a href="#tau">Time constant</a><a href="#bench">GBF and scope</a><a href="#phase">Phase shift</a><a href="#lab">Experiments</a><a href="#calc">Calculator</a><a href="#solve">Solve it</a><a href="#hear">Hear it</a><a href="#recap">Recap</a><a href="#deep">Go deeper</a><a href="#build">Build it</a><a href="#kit">Parts and faults</a><a href="#report">Report</a><a id="other" href="rlc.html" hidden>RLC workshop</a></nav>
+<div class="two"><div>
+<h1>How does a capacitor fill up?</h1>
+<p>A resistor (R) slows the current down. A capacitor (C) stores electric charge. Put them together and you get a circuit that takes its time. Flip the switch and watch.</p>
+<div class="row"><button class="main sw" type="button">Discharge</button><button id="ff" type="button" aria-pressed="false">Speed ×5</button></div>
+<label for="hr">Resistor R <output id="hrO"></output></label><input id="hr" type="range" min="1" max="20" step="1" value="10">
+<label for="hc">Capacitor C <output id="hcO"></output></label><input id="hc" type="range" min="100" max="1000" step="10" value="470">
+</div><div class="panel">
+<svg viewBox="0 0 640 350" role="img" aria-label="Animated RC circuit with a battery, a switch, a resistor and a capacitor">
+<path class="wire" d="M70 150V60H170M240 60H280M400 60H540V168M540 194V300H70V178M170 130V300"/>
+<path d="M44 150H96" stroke="var(--hot)" stroke-width="6"/><path d="M56 178H84" stroke="var(--ink)" stroke-width="11"/><text x="104" y="172">9 V</text><text x="26" y="142">+</text>
+<rect x="280" y="40" width="120" height="40" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text x="340" y="67" text-anchor="middle">R</text>
+<path d="M500 168H580" stroke="var(--hot)" stroke-width="8"/><path d="M500 194H580" stroke="var(--sea)" stroke-width="8"/><text x="592" y="188">C</text>
+<g id="chg"></g>
+<circle cx="170" cy="60" r="8" fill="var(--ink)"/><circle cx="170" cy="130" r="8" fill="var(--ink)"/><g id="sw" style="transform-origin:240px 60px"><path d="M240 60H172" stroke="var(--hot)" stroke-width="8" stroke-linecap="round"/></g><circle cx="240" cy="60" r="9" fill="var(--ink)"/>
+<path id="pc" fill="none" d="M70 178V60H540V300H70V178"/><path id="pd" fill="none" d="M540 168V60H240L170 130V300H540V194"/><g id="dots" fill="var(--hot)"></g>
+<text id="hs" x="355" y="160" text-anchor="middle"></text><text id="hv" x="355" y="215" text-anchor="middle" style="font:600 48px Fredoka,sans-serif"></text><text x="355" y="245" text-anchor="middle">on the capacitor</text>
+</svg></div></div></header>
+<style>.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px;margin-block:20px 32px!important}.parts svg{max-height:120px;margin-bottom:8px}.parts p,.uses p{margin:0 0 .5em}.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 28px}dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}.goal{padding-left:1.2em;margin:0}.goal li{margin-bottom:8px}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(60px)}}@keyframes pul{0%,100%{opacity:.1}50%{opacity:1}}.mv{animation:go 1.6s linear infinite}.pu{animation:pul 2.6s ease-in-out infinite}</style>
+<section class="band soft" id="intro"><h2>Start here: meet the parts</h2><p>An RC circuit is one of the simplest circuits that has a sense of time. You only need three parts. No experience needed: every formula is explained when you meet it.</p><div class="parts"><div class="panel"><svg viewBox="0 0 240 120" aria-hidden="true"><circle cx="120" cy="60" r="46" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><path class="wire" d="M0 60H74M166 60H240"/><path class="wire pu" d="M92 60q14-34 28 0t28 0"/></svg><h3>Generator</h3><p>It pushes electric charge around the loop. A battery pushes steadily. A signal generator can change its push thousands of times per second.</p><p><b>Unit:</b> volt (V), for the push it gives</p></div><div class="panel"><svg viewBox="0 0 240 120" aria-hidden="true"><path class="wire" d="M0 60H70 M170 60H240"/><rect x="70" y="38" width="100" height="44" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><g class="mv" fill="var(--hot)"><circle cx="-50" cy="60" r="6"/><circle cx="10" cy="60" r="6"/><circle cx="70" cy="60" r="6"/><circle cx="130" cy="60" r="6"/><circle cx="190" cy="60" r="6"/></g></svg><h3>Resistor R</h3><p>It makes it harder for charge to flow, like a narrow pipe. The bigger R is, the smaller the current. It turns electrical energy into heat.</p><p><b>Unit:</b> ohm (Ω)</p></div><div class="panel"><svg viewBox="0 0 240 120" aria-hidden="true"><path class="wire" d="M0 60H106 M134 60H240"/><path d="M106 20V100" stroke="var(--hot)" stroke-width="8"/><path d="M134 20V100" stroke="var(--sea)" stroke-width="8"/><g class="pu"><text x="80" y="42">+</text><text x="80" y="92">+</text><text x="146" y="42">−</text><text x="146" y="92">−</text></g></svg><h3>Capacitor C</h3><p>Two metal plates that face each other without touching. Charge piles up on them, so it stores energy and can give it back quickly.</p><p><b>Unit:</b> farad (F), usually µF or nF</p></div></div>
+<div class="two"><div><h3>By the end you will be able to</h3><ul class="goal"><li>explain why a capacitor fills quickly at first, then slowly</li><li>predict how long it takes with τ = R × C</li><li>read a voltage and a time on an oscilloscope</li><li>measure a phase shift (déphasage)</li><li>say what a low-pass filter does</li></ul></div><div><h3>Words to know</h3><dl><dt>Voltage (V)</dt><dd>How hard electricity is pushed between two points.</dd><dt>Current (A)</dt><dd>How much charge flows each second.</dd><dt>Period and frequency</dt><dd>The period is the time for one full wave. The frequency is how many waves fit in one second, in hertz (Hz).</dd><dt>Transient</dt><dd>The short time while a circuit is still changing.</dd></dl></div></div>
+<h3 style="margin-top:24px">Where you meet RC circuits</h3><div class="uses"><p><b>Camera flash.</b> A capacitor fills for a few seconds, then empties in an instant.</p><p><b>Loudspeakers.</b> Filters send low sounds to the large speaker and high ones to the small one.</p><p><b>Lights that fade.</b> A capacitor can keep an LED glowing for a moment after switching off.</p><p><b>Phone chargers.</b> Capacitors smooth out the bumps in the voltage.</p></div></section>
+
+<section class="band" id="steps"><h2>Charging, step by step</h2><p>Drag the cursor or press a step. Watch the voltage climb while the current dies away. The dashed grey line is the battery voltage.</p><div class="two"><svg id="stg" viewBox="0 0 600 320" role="img" aria-label="Voltage and current over time with a movable cursor"></svg>
+<div><div class="row" id="stb"></div><label for="stp">Move through time</label><input id="stp" type="range" min="0" max="1" step="0.002" value="0"><h3 id="stt"></h3><p id="std" aria-live="polite" style="min-height:8em"></p></div></div></section>
+
+<style>#hist{background:var(--soft);border-radius:16px}</style>
+<section class="band" id="water"><h2>It works like filling a tank through a pipe</h2>
+<p>The big tank on the left always stays full, like the battery. Water rushes in at first, when the levels are very different. As they become equal, the flow slows to a trickle. The capacitor does exactly the same.</p>
+<div class="two"><div><svg viewBox="0 0 600 330" role="img" aria-label="Water tank model that follows the circuit">
+<rect x="30" y="60" width="150" height="230" fill="var(--sea)"/><path class="wire" d="M30 30V290H180V30"/><text x="105" y="180" text-anchor="middle" style="fill:var(--bg)">Battery</text>
+<rect id="pipe" fill="var(--sea)" x="180" width="170"/><path id="pipeW" class="wire" stroke-width="4"/><g id="wd" fill="var(--bg)"></g>
+<rect id="tank" x="350" fill="var(--sea)"/><path id="tankW" class="wire"/><text x="265" y="225" text-anchor="middle">Pipe = R</text><text x="455" y="322" text-anchor="middle">Tank = C</text><text id="wl" x="455" y="22" text-anchor="middle"></text>
+</svg><div class="row"><button class="main sw" type="button">Discharge</button></div></div>
+<div><h3>Voltage on the capacitor, live</h3><svg id="hist" viewBox="0 0 600 300" role="img" aria-label="Live graph of the capacitor voltage"></svg><p style="margin-top:12px">Narrower pipe (bigger R) means slower filling. Wider tank (bigger C) also means slower filling. Move the two sliders at the top and compare.</p></div></div></section>
+
+<style>.bars{display:grid;gap:8px}.bars div{display:grid;grid-template-columns:3.4em 1fr;gap:10px;align-items:center;font-weight:700}.bars i{display:block;font-style:normal;background:var(--hot);color:var(--bg);border-radius:8px;padding:6px 10px;white-space:nowrap}</style>
+<section class="band sun" id="tau"><h2>One number tells you how slow: τ = R × C</h2>
+<div class="two"><div><p>τ is the Greek letter “tau”. It is called the time constant and it is measured in seconds, with R in ohms (Ω) and C in farads (F).</p>
+<p>After one τ the capacitor has made 63% of its journey. During each following τ it makes 63% of what is left. After five, we call it full.</p>
+<span class="big" id="tauO"></span><p>with the R and C from your circuit above</p><p><b>Unit trick:</b> kΩ × µF gives milliseconds. kΩ × nF gives microseconds.</p></div>
+<div class="bars" id="bars"></div></div></section>
+
+<style>.gear{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}.box{background:#3a2550;color:#fff;border-radius:22px;padding:18px;--ink:#fff;--bg:#24153a;--line:#a792bd;--btn:#ffd02e;--btnt:#2b1740;--hot:#ff7d9b}.lcd{background:#ffd02e;color:#2b1740;border-radius:10px;padding:8px 14px;text-align:right;font:600 32px Fredoka,sans-serif;margin-bottom:12px}#scr{background:#0f1f1c;border-radius:12px}#scr text{font-size:15px}#mt{font-weight:700;font-size:16px;line-height:1.45;margin:12px 0 0;min-height:4.4em}.k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;font-size:14px;margin-top:12px}.k select{padding:4px;font-size:16px}#wiring{max-width:760px}</style>
+<section class="band" id="bench"><h2>Test bench: signal generator and oscilloscope</h2>
+<p>Your battery experiment took seconds. With a smaller resistor and capacitor it takes milliseconds or even microseconds, too fast to see. The signal generator (GBF) repeats the experiment again and again, many times per second. The oscilloscope draws the voltage as a picture: time goes across, volts go up.</p>
+<svg id="wiring" viewBox="0 0 760 290" role="img" aria-label="Wiring: generator to resistor to capacitor to ground, channel 1 on the generator and channel 2 on the capacitor">
+<path class="wire" d="M150 70H290M410 70H520V138M520 162V240H150"/><rect x="20" y="40" width="130" height="225" rx="16" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text x="85" y="150" text-anchor="middle">GBF</text>
+<rect x="290" y="50" width="120" height="40" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text id="wR" x="350" y="77" text-anchor="middle"></text><path d="M485 138H555" stroke="var(--hot)" stroke-width="8"/><path d="M485 162H555" stroke="var(--sea)" stroke-width="8"/><text id="wC" x="475" y="157" text-anchor="end"></text>
+<path d="M220 70V20H640" fill="none" stroke="#c08a00" stroke-width="5" stroke-dasharray="10 7"/><path d="M520 100H640" fill="none" stroke="var(--sea)" stroke-width="5" stroke-dasharray="10 7"/><text x="650" y="27">CH1</text><text x="650" y="107">CH2</text><path class="wire" d="M340 240V258M318 258H362M326 267H354M334 276H346"/><text x="376" y="272">ground (black leads)</text><path id="pw" fill="none" d="M150 70H520V240H150"/><g id="wdots" fill="var(--hot)"></g></svg>
+<div class="gear" style="margin-top:20px"><div class="box"><h3>Signal generator</h3><div class="lcd" id="lcd"></div>
+<div class="row" id="wave"><button type="button" data-w="sine">Sine</button><button type="button" data-w="square">Square</button><button type="button" data-w="tri">Triangle</button></div>
+<label for="bf">Frequency</label><input id="bf" type="range" min="-1" max="7" step="0.005" value="2.2"><label for="bn">Exact frequency (Hz)</label><input id="bn" type="number" min="0.1" max="10000000" step="any" value="159">
+<label for="be" style="margin-top:12px">Amplitude E <output id="beO"></output></label><input id="be" type="range" min="1" max="5" step="0.5" value="5">
+<h3 style="margin-top:16px">Choose your parts</h3><div class="k" style="grid-template-columns:1fr 1fr;align-items:start"><div><label for="br">Resistor R<select id="br"><option value="100">100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000" selected>1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option><option value="22000">22 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option><option value="x">Other value…</option></select></label><label for="brx" hidden>Value in Ω<input id="brx" type="number" min="1" max="1000000" step="any" value="1500"></label></div><div><label for="bc">Capacitor C<select id="bc"><option value="1">1 nF</option><option value="2.2">2.2 nF</option><option value="4.7">4.7 nF</option><option value="10">10 nF</option><option value="15">15 nF</option><option value="22">22 nF</option><option value="47">47 nF</option><option value="100">100 nF</option><option value="220">220 nF</option><option value="470">470 nF</option><option value="1000" selected>1 µF</option><option value="2200">2.2 µF</option><option value="4700">4.7 µF</option><option value="10000">10 µF</option><option value="x">Other value…</option></select></label><label for="bcx" hidden>Value in nF<input id="bcx" type="number" min="0.1" max="100000" step="any" value="330"></label></div></div><div class="row"><button type="button" data-p="1000">1 kΩ and 1 µF</button><button type="button" data-p="15">TP13: 1 kΩ and 15 nF</button></div><div class="lcd" style="text-align:left;margin:6px 0 0"><span style="display:block;font:700 15px 'Nunito Sans',sans-serif">Theoretical time constant, τ = R × C</span><span id="tth" aria-live="polite"></span><span id="tth2" style="display:block;font:700 15px/1.4 'Nunito Sans',sans-serif"></span><span style="display:block;margin-top:10px;font:700 15px/1.4 'Nunito Sans',sans-serif">Theoretical time gap, Δt = arctan(2π × f × τ) ÷ (2π × f)</span><span id="tdt" aria-live="polite"></span><span id="tdt2" style="display:block;font:700 15px/1.4 'Nunito Sans',sans-serif"></span></div></div>
+<div class="box"><h3>Oscilloscope</h3><svg id="scr" viewBox="0 0 500 400" role="img" aria-label="Oscilloscope screen"></svg><p id="mt" aria-live="polite"></p>
+<div class="k"><label for="td">Time / div<select id="td"></select></label><label for="v1">CH1 V / div<select id="v1"><option>0.5</option><option>1</option><option selected>2</option><option>5</option></select></label><label for="v2">CH2 V / div<select id="v2"><option>0.1</option><option>0.2</option><option>0.5</option><option>1</option><option selected>2</option><option>5</option></select></label></div>
+<div class="row"><button id="auto" type="button">Auto set</button><button id="mark" type="button" aria-pressed="true">Show time gap</button><button id="meas" type="button" aria-pressed="false">Show measurements</button></div></div></div>
+</section>
+
+<style>#phase svg{max-height:430px}</style>
+<section class="band soft" id="phase"><h2>Phase shift: the capacitor is always late</h2>
+<p>With a sine wave, the capacitor voltage has the same rhythm as the generator but reaches its peak later. That delay is the phase shift, “déphasage” in French. Picture two arrows turning together: the height of each tip draws its wave.</p>
+<div class="two"><svg id="phs" viewBox="0 0 640 330" role="img" aria-label="Two rotating arrows and the two waves they draw, with the phase angle shaded" style="grid-column:1/-1"></svg>
+<div><label for="pf">Frequency <output id="pfO"></output></label><input id="pf" type="range" min="-1" max="7" step="0.005" value="2.2"><div class="row"><button type="button" data-f="0.1">Slow signal</button><button type="button" data-f="1">Special 45° point</button><button type="button" data-f="9">Fast signal</button></div><button id="hold" type="button" aria-pressed="false">Freeze arrows</button></div>
+<div><div class="nums" style="margin-top:0"><div><span class="big" id="pA"></span>phase shift φ</div><div><span class="big" id="pD"></span>time gap Δt</div><div><span class="big" id="pT"></span>period T</div></div><p><b>φ = 360° × Δt ÷ T</b>, with a minus sign because the capacitor is late. A full turn is 360°, so a delay of one eighth of a period is 45°. In this circuit the delay never goes past 90°.</p></div></div></section>
+
+<style>.exp{display:grid;gap:26px;counter-reset:e}.exp article{border-top:4px solid var(--ink);padding-top:16px}.exp ol{padding-left:1.3em;margin:0 0 12px;max-width:66ch}.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ans label{flex:0 1 210px}.ans output,.q output{font-weight:700;flex:1 1 220px;min-height:1.5em}</style>
+<section class="band" id="lab"><h2>Experiments with the GBF and the oscilloscope</h2>
+<p>Do these on the virtual bench, or on real equipment with R = 1 kΩ and C = 1 µF. For the real circuit, use a 1 µF capacitor without a plus and minus side (film or ceramic): this signal goes negative, and an electrolytic one could be damaged. Then connect all the black leads to the same ground point and ask your teacher to check the wiring before you switch on.</p>
+<div class="two exp" id="exps"></div>
+<h3 style="margin-top:34px">Your results</h3><p>The hollow circle is your bench right now. Press Record to keep a point. With 1 kΩ and 1 µF, aim for 8 points between 10 Hz and 2 kHz, then reveal the theory. Changing a part clears the points.</p>
+<div class="row"><button id="rec" class="main" type="button">Record this point</button><button id="undo" type="button">Undo</button><button id="clr" type="button">Clear</button><button id="theo" type="button" aria-pressed="false">Reveal theory</button></div>
+<div class="two"><div><h3>How much gets through: U ÷ E</h3><svg id="gA" viewBox="0 0 600 340" role="img" aria-label="Amplitude ratio against frequency"></svg></div><div><h3>How late it is: phase shift φ</h3><svg id="gP" viewBox="0 0 600 340" role="img" aria-label="Phase shift against frequency"></svg></div></div>
+<p id="rs" aria-live="polite"></p><p><b>What you discover:</b> slow signals pass almost untouched and fast ones are squashed, because the capacitor has no time to fill. This is a low-pass filter. Loudspeakers use the same idea to send only deep sounds to the big speaker.</p></section>
+
+<section class="band soft" id="hear"><h2>Hear a low-pass filter</h2><div class="two"><div><p>The same circuit can shape sound. This buzz contains one low note and many higher ones. Turn up the resistor and the high notes fade first, so the sound becomes dull.</p><p>Start with your volume low.</p><div class="row"><button id="snd" class="main" type="button" aria-pressed="false">Play the sound</button></div><label for="sf">Resistor, with C = 100 nF <output id="sfO"></output></label><input id="sf" type="range" min="2.3" max="4.6" step="0.01" value="2.3"></div>
+<div><h3>What is left of each note</h3><svg id="sg" viewBox="0 0 600 300" role="img" aria-label="Strength of each note before and after the filter"></svg></div></div></section>
+
+<style>.fu{display:flex;gap:6px}.fu select{width:auto;flex:none}.cin{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-block:16px!important}.st{display:grid;gap:10px;margin:0;padding:0;list-style:none}.st li{background:var(--card,var(--bg));border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 20px;align-items:center}.st b.big{font-size:24px;overflow-wrap:anywhere}.st span{overflow-wrap:anywhere}.deep details{background:var(--card,var(--bg));border-radius:14px;padding:6px 16px;margin-bottom:10px}.deep summary{font-weight:700;min-height:44px;padding-block:10px}.num{font-variant-numeric:tabular-nums;font-size:15px}.num td,.num th{padding:5px 6px}.fix{gap:20px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.fix h3{font-size:19px;margin-bottom:4px}textarea{width:100%;min-height:420px;font:15px/1.5 ui-monospace,Consolas,monospace;color:inherit;background:var(--card,var(--bg));border:2px solid var(--line);border-radius:12px;padding:14px}input[type=text]{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card,var(--bg));padding:4px 10px;width:100%}</style>
+<section class="band soft" id="calc"><h2>Solve any circuit, line by line</h2><p>Type the values of your own circuit. Each line shows the formula, then the numbers, then what it means. It starts with the TP13 circuit.</p><div class="cin"><div><label for="kR">Resistor R</label><span class="fu"><input id="kR" type="number" step="any" min="0" value="1"><select id="kRu" aria-label="Unit for Resistor R"><option value="1">Ω</option><option value="1000" selected>kΩ</option><option value="1000000.0">MΩ</option></select></span></div><div><label for="kC">Capacitor C</label><span class="fu"><input id="kC" type="number" step="any" min="0" value="15"><select id="kCu" aria-label="Unit for Capacitor C"><option value="1e-12">pF</option><option value="1e-09" selected>nF</option><option value="1e-06">µF</option></select></span></div><div><label for="kE">Generator E (V)</label><span class="fu"><input id="kE" type="number" step="any" min="0" value="5"></span></div><div><label for="kt">Time after the start</label><span class="fu"><input id="kt" type="number" step="any" min="0" value="15"><select id="ktu" aria-label="Unit for Time after the start"><option value="1e-06" selected>µs</option><option value="0.001">ms</option><option value="1">s</option></select></span></div><div><label for="kf">Sine frequency</label><span class="fu"><input id="kf" type="number" step="any" min="0" value="5"><select id="kfu" aria-label="Unit for Sine frequency"><option value="1">Hz</option><option value="1000" selected>kHz</option></select></span></div></div><ol class="st" id="cst" aria-live="polite"></ol></section>
+
+<style>.q{background:var(--bg);border-radius:18px;padding:18px}.q details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:8px}#score{margin-bottom:18px}</style>
+<section class="band sun" id="solve"><h2>Solve the RC circuit</h2><p>Three steps every time: write what you know, convert the units, then use the formula.</p><b class="big" id="score" aria-live="polite"></b><div class="row" style="margin-bottom:18px"><button id="reset" type="button">Clear all my answers</button><span>Answers stay in this browser.</span></div><div class="two" id="qs"></div></section>
+
+<style>.tf{display:grid;gap:12px}.tf>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 20px;align-items:center;border-top:2px solid var(--line);padding-top:12px}.tf p{margin:0}.tf output{font-weight:700;grid-column:1/-1}</style>
+<section class="band" id="recap"><h2>What to remember</h2><div class="parts"><div><span class="big">τ = R × C</span><p>Time constant. Bigger R or bigger C means slower.</p></div><div><span class="big">63%</span><p>The share of the journey made in each τ. Full after about 5 τ.</p></div><div><span class="big">φ = 360° × Δt ÷ T</span><p>Phase shift from the time gap and the period.</p></div><div><span class="big">fc = 1 ÷ (2πRC)</span><p>Where U ÷ E falls to 0.71 and the capacitor is 45° late.</p></div></div><h3>Quick check: true or false?</h3><div class="tf" id="tf"></div></section>
+
+<section class="band sun" id="deep"><h2>Go deeper</h2><div class="two"><div class="deep"><h3>Questions curious people ask</h3><details><summary>Why exactly 63%?</summary><p>At every moment, the speed of charging depends on what is still missing. Curves that work this way always involve the number e = 2.718. After one τ, the missing part is 1 ÷ e = 37%, so 63% is done.</p></details><details><summary>Is the capacitor ever completely full?</summary><p>In theory never: a small part is always missing. In practice, after about 5 τ the difference is smaller than a voltmeter can show.</p></details><details><summary>Where does the energy go?</summary><p>A full 470 µF capacitor at 9 V stores ½ × C × E² = 0.019 J. The battery supplied twice that. The other half became heat in the resistor, whatever the value of R.</p></details><details><summary>Why does the delay never pass 90°?</summary><p>For very fast signals the capacitor voltage depends on all the charge received so far. It keeps rising as long as the current is positive, so it peaks a quarter of a turn after the current. A quarter of a turn is 90°.</p></details><details><summary>What is the equation?</summary><p>The voltages around the loop add up: E = R × i + u. The current fills the capacitor: i = C × (change of u per second). Together: R × C × (change of u per second) + u = E. That R × C is τ.</p></details><details><summary>Why use log scales for frequency?</summary><p>We care about “ten times faster” more than “1000 Hz more”. A log scale gives every factor of ten the same space, so 100 Hz and 100 kHz both fit.</p></details></div>
+<div><h3>Do the computer’s job</h3><p>A computer draws the curve by taking small steps. Here is the same calculation for R = 10 kΩ, C = 470 µF and 9 V. In each step: rise = missing voltage × step ÷ τ.</p><label for="es">Step size<select id="es"><option value="0.5">0.5 s, precise</option><option value="1" selected>1 s</option><option value="2">2 s, rough</option><option value="4">4 s, very rough</option></select></label><div class="panel" style="margin-top:14px"><svg id="eg" viewBox="0 0 600 300" role="img" aria-label="Hand calculation compared with the exact curve"></svg><table class="num"><thead><tr><th>Time (s)</th><th>u (V)</th><th>Missing (V)</th><th>Rise (V)</th></tr></thead><tbody id="et"></tbody></table></div></div></div></section>
+
+<style>#build ol,#build ul{padding-left:1.3em;max-width:66ch}#build li{margin-bottom:6px}.warn{border:3px solid var(--hot);border-radius:16px;padding:14px 18px}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}td input{max-width:120px}</style>
+<section class="band" id="build"><h2>Build it for real with a 9 V battery</h2><div class="two"><div>
+<p class="warn"><b>Safety first.</b> Use only the 9 V battery, never a wall socket. This capacitor has a direction: the stripe marks the minus leg, which goes to the battery’s minus side. Connected backwards it can burst. Have an adult check before you connect the battery.</p>
+<h3>You need</h3><ul><li>A 9 V battery with clip leads and a breadboard</li><li>A 10 kΩ resistor</li><li>A 470 µF electrolytic capacitor, rated 16 V or more</li><li>A multimeter set to 20 V DC, and a stopwatch</li></ul>
+<h3>Steps</h3><ol><li>Put R and C in series on the breadboard, with the battery disconnected.</li><li>Place the multimeter across the capacitor. It should read about 0 V.</li><li>Get your adult check, then connect the battery and start the stopwatch together.</li><li>Write down the voltage every 5 seconds.</li><li>Disconnect the battery. Join the free end of the resistor to the capacitor’s minus leg and watch it empty through the resistor.</li></ol></div>
+<div><h3>Your measurements</h3><table><thead><tr><th>Time</th><th>Theory</th><th>You measured (V)</th></tr></thead><tbody id="tb"></tbody></table><svg id="gB" viewBox="0 0 600 320" role="img" aria-label="Theory curve and your measurements" style="margin-top:14px"></svg><p>Not exactly on the curve? That is normal. A capacitor’s real value is often up to 20% away from its label, and a used battery gives less than 9 V.</p></div></div></section>
+
+<section class="band soft" id="kit"><h2>Read the real parts</h2><p>Components are too small for full labels, so they use codes. Try the ones on your table.</p>
+<div class="two"><div class="panel"><h3>Resistor colour bands</h3><svg id="rsv" viewBox="0 0 400 110" role="img" aria-label="Resistor with the chosen colour bands"></svg><div class="k" style="grid-template-columns:repeat(3,1fr)"><label for="b1">Band 1<select id="b1"><option value="0">black</option><option value="1" selected>brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label><label for="b2">Band 2<select id="b2"><option value="0" selected>black</option><option value="1">brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label><label for="b3">Band 3<select id="b3"><option value="0">black</option><option value="1">brown</option><option value="2">red</option><option value="3" selected>orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label></div><b class="big" id="rsO" style="margin-top:14px"></b><p>Bands 1 and 2 are digits. Band 3 is how many zeros to add. A gold fourth band means the real value is within 5%.</p></div>
+<div class="panel"><h3>Capacitor number code</h3><svg viewBox="0 0 400 110" aria-hidden="true"><path class="wire" d="M185 80V108M215 80V108"/><ellipse cx="200" cy="48" rx="66" ry="42" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text id="ccT" x="200" y="57" text-anchor="middle" style="font-size:28px"></text></svg><label for="cc">Three digits printed on it<input id="cc" type="number" min="100" max="999" value="153"></label><b class="big" id="ccO" style="margin-top:14px"></b><p>Two digits, then the number of zeros, in picofarads (pF). 1000 pF = 1 nF and 1000 nF = 1 µF. Codes ending in 8 or 9 are special and rare.</p></div></div>
+<h2 style="margin-top:36px">It does not work. What now?</h2><div class="uses fix"><div><h3>The voltage stays at 0 V</h3><p>The loop is open, or the capacitor is short-circuited. Check that each leg is in its own breadboard row, then test the battery alone.</p></div><div><h3>It jumps to 9 V at once</h3><p>The resistor is bypassed or far too small. Check the colour bands: brown, black, orange for 10 kΩ.</p></div><div><h3>It stops well below 9 V</h3><p>The battery is tired, or the capacitor leaks. Measure the battery while it is connected.</p></div><div><h3>The oscilloscope shows a flat line</h3><p>Check the channel is on, set to DC, and the volts per square are not too large. Then check the ground lead.</p></div><div><h3>The picture keeps sliding</h3><p>Set the trigger to CH1, rising edge, with the level in the middle of the signal.</p></div><div><h3>CH2 shows the resistor, not the capacitor</h3><p>The capacitor must be the part connected to ground. Swap R and C.</p></div><div><h3>CH1 and CH2 look the same</h3><p>Either the frequency is far below fc, or both probes are on the same point.</p></div><div><h3>CH1 drops when you connect the circuit</h3><p>The generator has 50 Ω inside, so some voltage is lost there. Always measure E on the oscilloscope, not on the display.</p></div></div></section>
+
+<section class="band" id="report"><h2>Write your lab report</h2><p>This gathers your numbers from this page into a plan for your report. The dotted parts are yours to write: that is where you show you understood.</p>
+<div class="cin"><label for="rn">Your names<input id="rn" type="text" autocomplete="off"></label></div><div class="row"><button id="rb" class="main" type="button">Build my report</button><button id="cp" type="button">Copy the text</button><span id="cpO" aria-live="polite"></span></div><textarea id="rx" aria-label="Report text, you can edit it"></textarea></section>
+
+<style>.plan{display:grid;gap:6px}.plan div{display:flex;gap:14px;align-items:center}.plan i{font-style:normal;font-weight:700;background:var(--sun);border-radius:8px;padding:8px 10px;white-space:nowrap}</style>
+<section class="band soft"><h2>Running it in 90 minutes</h2><div class="plan" id="plan"></div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],TAU=2*Math.PI,E9=9,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sig=(x,n=3)=>String(+x.toPrecision(n));
+const fT=s=>s>=1?sig(s)+' s':s>=1e-3?sig(s*1e3)+' ms':sig(s*1e6)+' µs';
+const fF=f=>f>=1e6?sig(f/1e6,4)+' MHz':f>=1000?sig(f/1000,4)+' kHz':sig(f,4)+' Hz';
+const path=(n,fn)=>{let d='';for(let i=0;i<=n;i++){const p=fn(i/n);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}return d};
+const press=(b,v)=>b.setAttribute('aria-pressed',v);
+
+/* battery circuit */
+let v=0,on=true,fast=false,clock=0,hist=[],pos=0;
+$('dots').innerHTML='<circle r="8"/>'.repeat(18);$('wdots').innerHTML='<circle r="7"/>'.repeat(14);$('wd').innerHTML='<circle r="4"/>'.repeat(7);
+const hRC=()=>[+$('hr').value,+$('hc').value,$('hr').value*$('hc').value/1000];
+all('.sw').forEach(b=>b.onclick=()=>{on=!on;all('.sw').forEach(x=>x.textContent=on?'Discharge':'Charge')});
+$('ff').onclick=()=>{fast=!fast;press($('ff'),fast)};
+$('bars').innerHTML=[1,2,3,4,5].map(n=>{const p=(1-Math.exp(-n))*100;return `<div>${n} τ<i style="width:${p}%">${p.toFixed(p>99?1:0)}%</i></div>`}).join('');
+function hero(dt){
+  const [R,C,tau]=hRC(),step=dt*(fast?5:1),goal=on?E9:0;v+=(goal-v)*(1-Math.exp(-step/tau));clock+=step;
+  const i=Math.abs(goal-v)/R,win=Math.max(20,6*tau);
+  $('hrO').textContent=R+' kΩ';$('hcO').textContent=C+' µF';$('tauO').textContent='τ = '+fT(tau);
+  $('hv').textContent=v.toFixed(2)+' V';$('hs').textContent=i<.01?(on?'Full: current stopped':'Empty'):on?'Charging':'Discharging';
+  $('sw').style.transform=on?'':'rotate(-45deg)';
+  const p=on?$('pc'):$('pd'),L=p.getTotalLength();pos=(pos+Math.min(260,i*190)*dt)%L;
+  [...$('dots').children].forEach((c,k)=>{const q=p.getPointAtLength((pos+k*L/18)%L),gap=q.x>535&&q.y>160&&q.y<202||q.x<75&&q.y>142&&q.y<186;c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.style.opacity=gap||i<.01||calm?0:1});
+  const n=Math.round(v/E9*5);$('chg').innerHTML=Array.from({length:n},(_,k)=>`<text x="${502+k*16}" y="157" style="fill:var(--hot)">+</text><text x="${504+k*16}" y="218" style="fill:var(--sea)">−</text>`).join('');
+  const w=70+C*.12,h=v/E9*230,g=30-R*1.2,x0=455-w/2;
+  const t=$('tank');t.setAttribute('x',x0);t.setAttribute('width',w);t.setAttribute('y',290-h);t.setAttribute('height',h);$('tankW').setAttribute('d',`M${x0} 30V290H${x0+w}V30`);
+  $('pipe').setAttribute('y',285-g);$('pipe').setAttribute('height',g);$('pipe').setAttribute('width',x0-180);$('pipeW').setAttribute('d',`M180 ${285-g}H${x0}M180 285H${x0}`);
+  $('wl').textContent=Math.round(v/E9*100)+'% full';
+  [...$('wd').children].forEach((c,k)=>{const W=x0-190,z=((on?1:-1)*pos+k*W/7)%W;c.setAttribute('cx',185+(z+W)%W);c.setAttribute('cy',285-g/2);c.setAttribute('r',Math.min(4,g/3));c.style.opacity=i<.01||calm?0:1});
+  if(!hist.length||clock-hist.at(-1)[0]>win/300)hist.push([clock,v]);while(hist.length>2&&hist[0][0]<clock-win)hist.shift();
+  const X=s=>570-(clock-s)/win*510,Y=u=>260-u/10*230;
+  $('hist').innerHTML=[0,3,6,9].map(u=>`<path d="M60 ${Y(u)}H570" stroke="var(--line)" stroke-dasharray="${u==9?'8 6':''}" stroke-width="${u==9?2:1}" opacity=".6"/><text x="50" y="${Y(u)+7}" text-anchor="end">${u} V</text>`).join('')+`<path d="M${hist.map(a=>X(a[0]).toFixed(1)+' '+Y(a[1]).toFixed(1)).join('L')}L570 ${Y(v)}" fill="none" stroke="var(--hot)" stroke-width="6" stroke-linejoin="round"/><circle cx="570" cy="${Y(v)}" r="9" fill="var(--hot)"/><text x="60" y="290">${sig(win,2)} s ago</text><text x="570" y="290" text-anchor="end">now</text>`;
+}
+
+/* bench */
+const S={f:159,w:'sine',mark:true,meas:false,theo:false,hold:false,pts:[]},TD=[.02,.05,.1,.2,.5,1,2,5,10,20,50,100,200,500,1000,2000,5000,1e4,2e4,5e4,1e5,2e5,5e5,1e6,2e6];
+$('td').innerHTML=TD.map(t=>`<option value="${t}">${t<1000?t+' µs':t<1e6?t/1000+' ms':t/1e6+' s'}</option>`).join('');$('td').value=2000;
+/* chosen part, or the typed value when "Other value" is selected */
+const part=(i,lo,hi)=>$(i).value=='x'?Math.min(hi,Math.max(lo,+$(i+'x').value||lo)):+$(i).value,nameR=v=>v>=1e6?sig(v/1e6)+' MΩ':v>=1000?sig(v/1000)+' kΩ':sig(v)+' Ω',nameC=v=>v>=1000?sig(v/1000)+' µF':sig(v)+' nF';
+const B=()=>{const R=part('br',1,1e6),C=part('bc',.1,1e5)*1e-9,E=+$('be').value,tau=R*C,x=TAU*S.f*tau,T=1/S.f;return{R,C,E,tau,T,fc:1/(TAU*tau),g:1/Math.sqrt(1+x*x),phi:Math.atan(x)*180/Math.PI,dt:Math.atan(x)/TAU*T}};
+/* triangle: peak-to-peak ramp starting a quarter period before the rising zero crossing */
+const tri=(t,b)=>{const q=((t/b.T+.25)%1+1)%1,s=q<.5?1:-1,r=q%.5,k=4*b.E/b.T*b.tau;return[s*(4*b.E*r-b.E),s*(4*b.E*r-b.E-k+2*k/(1+Math.exp(-b.T/2/b.tau))*Math.exp(-r*b.T/b.tau))]};
+const ch1=(t,b)=>S.w=='tri'?tri(t,b)[0]:S.w=='sine'?b.E*Math.sin(TAU*t/b.T):(((t/b.T)%1+1)%1<.5?b.E:-b.E);
+const ch2=(t,b)=>{if(S.w=='tri')return tri(t,b)[1];if(S.w=='sine')return b.E*b.g*Math.sin(TAU*t/b.T-b.phi*Math.PI/180);const p=((t/b.T)%1+1)%1,s=p<.5?1:-1,V=b.E*Math.tanh(b.T/4/b.tau);return s*(b.E-(b.E+V)*Math.exp(-(p%.5)*b.T/b.tau))};
+const peak=b=>S.w=='sine'?b.E*b.g:S.w=='square'?b.E*Math.tanh(b.T/4/b.tau):Math.max(...Array.from({length:400},(_,i)=>tri(i/400*b.T,b)[1]));
+const auto=()=>{const T=1e6/S.f;$('td').value=TD.find(t=>t*10>=2*T*.94)||2e6;const b=B(),pk=peak(b);$('v1').value=b.E>4?2:b.E>2?1:.5;$('v2').value=[.1,.2,.5,1,2].find(k=>k*3.6>=pk)||2};
+function setF(f,keep){S.f=Math.min(1e7,Math.max(.1,f||.1));$('bf').value=$('pf').value=Math.log10(S.f);if(keep!='bn')$('bn').value=+S.f.toPrecision(4);bench()}
+function bench(){
+  const b=B(),td=$('td').value*1e-6,a=+$('v1').value,c=+$('v2').value;
+  $('lcd').textContent=fF(S.f);$('beO').textContent=b.E+' V';$('tth').textContent='τ = '+fT(b.tau);$('tth2').textContent=`${nameR(b.R)} × ${nameC(b.C*1e9)}. Full after 5 τ = ${fT(5*b.tau)}.`;$('tdt').textContent=S.w=='sine'?'Δt = '+fT(b.dt):'Δt: sine wave only';$('tdt2').textContent=S.w=='sine'?`At ${fF(S.f)}: phase shift φ = −${b.phi.toFixed(1)}°.`:'Press Sine to compare the two waves.';$('mark').textContent=S.w=='square'?'Show τ':'Show time gap';$('mark').disabled=S.w=='tri';$('wR').textContent=nameR(b.R);$('wC').textContent=nameC(b.C*1e9);['br','bc'].forEach(i=>$(i+'x').parentNode.hidden=$(i).value!='x');
+  all('#wave button').forEach(x=>press(x,x.dataset.w==S.w));press($('mark'),S.mark);press($('meas'),S.meas);press($('theo'),S.theo);press($('hold'),S.hold);
+  const X=t=>250+t/td*50,tr=(fn,k)=>path(1000,u=>{const t=(u-.5)*10*td;return[u*500,Math.max(-9,Math.min(409,200-fn(t,b)/k*50))]});
+  let s='';for(let i=1;i<10;i++)s+=`<path d="M${i*50} 0V400" stroke="#5f8f84" opacity="${i==5?1:.45}"/>`;for(let i=1;i<8;i++)s+=`<path d="M0 ${i*50}H500" stroke="#5f8f84" opacity="${i==4?1:.45}"/>`;
+  s+=`<path d="${tr(ch1,a)}" fill="none" stroke="#ffd02e" stroke-width="4"/><path d="${tr(ch2,c)}" fill="none" stroke="#6cd4ff" stroke-width="4"/><text x="10" y="22" style="fill:#ffd02e">CH1 generator</text><text x="10" y="390" style="fill:#6cd4ff">CH2 capacitor</text>`;
+  if(S.mark&&S.w=='sine'){const x=X(b.dt),r=x>330;s+=`<rect x="250" y="150" width="${Math.max(2,x-250)}" height="100" fill="#ff7d9b" opacity=".4"/><path d="M250 140V260M${x} 140V260" stroke="#ff7d9b" stroke-width="3"/><text x="490" y="390" text-anchor="end" style="fill:#ffb3c4">Δt = ${fT(b.dt)}</text>`}
+  if(S.mark&&S.w=='square'&&b.tau<b.T/2){const x=X(b.tau),y=200-ch2(b.tau,b)/c*50;s+=`<rect x="250" y="0" width="${Math.max(2,x-250)}" height="400" fill="#ff7d9b" opacity=".28"/><path d="M250 ${y}H${x}M${x} 0V400" stroke="#ff7d9b" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${x}" cy="${y}" r="7" fill="#ff7d9b"/><text x="490" y="390" text-anchor="end" style="fill:#ffb3c4">τ = ${fT(b.tau)}, 63% of the way</text>`}
+  $('scr').innerHTML=s;
+  const pk=peak(b);
+  $('meas').textContent=S.meas?'Hide measurements':'Show measurements';$('mt').textContent=!S.meas?'Read the screen first: count the squares and multiply by the setting. Then press “Show measurements” to check yourself.':S.w=='sine'?`E = ${sig(b.E)} V, U = ${sig(b.E*b.g)} V, U ÷ E = ${sig(b.g)}, period T = ${fT(b.T)}, time gap Δt = ${fT(b.dt)}, phase shift φ = −${b.phi.toFixed(1)}°`:`E = ${sig(b.E)} V, capacitor peak = ${sig(pk)} V, period T = ${fT(b.T)}, τ = ${fT(b.tau)}. Phase shift is measured on sine waves.`;
+  $('pfO').textContent=fF(S.f);$('pA').textContent='−'+b.phi.toFixed(1)+'°';$('pD').textContent=fT(b.dt);$('pT').textContent=fT(b.T);
+  plots(b);phasor();
+}
+let ang=.9;
+function phasor(){
+  const b=B(),p=b.phi*Math.PI/180,cx=505,cy=165,A=112,U=A*b.g,x0=355,W=335,tip=(r,a)=>[cx+r*Math.cos(a),cy-r*Math.sin(a)],[x1,y1]=tip(A,ang),[x2,y2]=tip(U,ang-p),[a1,b1]=tip(44,ang),[a2,b2]=tip(44,ang-p),[lx,ly]=tip(66,ang-p/2);
+  const wv=(r,q)=>path(160,u=>[x0-u*W,cy-r*Math.sin(ang-q-u*2*TAU)]);
+  /* time runs left to right and ends at the arrows (now), so the late capacitor peaks further right */
+  const u1=((ang-Math.PI/2)/TAU%1+1)%1/2,u2=((ang-p-Math.PI/2)/TAU%1+1)%1/2;let k1=u1;if(k1<u2)k1+=.5;const gx=x0-k1*W,gw=(k1-u2)*W;
+  $('phs').innerHTML=`<circle cx="${cx}" cy="${cy}" r="${A}" fill="var(--bg)" stroke="var(--line)" stroke-width="2"/><path d="M20 ${cy}H620" stroke="var(--line)"/><path d="M${cx} ${cy}L${a1} ${b1}A44 44 0 0 1 ${a2} ${b2}Z" fill="var(--hot)" opacity=".45"/>
+  <path d="M${x1} ${y1}H${x0}" stroke="#c08a00" stroke-width="2" stroke-dasharray="5 5"/><path d="M${x2} ${y2}H${x0}" stroke="var(--sea)" stroke-width="2" stroke-dasharray="5 5"/>
+  <rect x="${gx}" y="${cy-A}" width="${gw}" height="${A*2}" fill="var(--hot)" opacity=".22"/>
+  <path d="${wv(A,0)}" fill="none" stroke="#c08a00" stroke-width="5"/><path d="${wv(U,p)}" fill="none" stroke="var(--sea)" stroke-width="5"/>
+  <path d="M${cx} ${cy}L${x1} ${y1}" stroke="#c08a00" stroke-width="7" stroke-linecap="round"/><path d="M${cx} ${cy}L${x2} ${y2}" stroke="var(--sea)" stroke-width="7" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="9" fill="#c08a00"/><circle cx="${x2}" cy="${y2}" r="9" fill="var(--sea)"/>
+  <text x="${lx}" y="${ly+7}" text-anchor="middle" style="fill:var(--hot)">φ</text><text x="20" y="30" style="fill:light-dark(#8a6200,#ffd02e)">Generator</text><text x="150" y="30" style="fill:var(--sea)">Capacitor</text><text x="20" y="315">time →</text><text x="${x0}" y="315" text-anchor="end">now</text>`;
+}
+const nameF=f=>f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz';
+function plots(b){
+  const lo=Math.round(Math.log10(b.fc))-2,X=f=>70+(Math.log10(f)-lo)/4*510,inside=f=>f>=10**lo*.99&&f<=10**(lo+4)*1.01,draw=(id,Y,ticks,fn,key)=>{
+    let s=ticks.map(([q,l])=>`<path d="M70 ${Y(q)}H580" stroke="var(--line)" opacity=".5"/><text x="62" y="${Y(q)+7}" text-anchor="end">${l}</text>`).join('')+[0,1,2,3,4].map(k=>[10**(lo+k),nameF(10**(lo+k))]).map(([f,l],i)=>`<path d="M${X(f)} 20V290" stroke="var(--line)" opacity=".5"/><text x="${X(f)}" y="320" text-anchor="${i==4?'end':'middle'}">${l}</text>`).join('');
+    if(S.theo)s+=`<path d="${path(120,u=>{const f=10**(lo+4*u);return[X(f),Y(fn(f/b.fc))]})}" fill="none" stroke="var(--sea)" stroke-width="5"/><path d="M${X(b.fc)} 20V290" stroke="var(--hot)" stroke-width="3" stroke-dasharray="7 6"/><text x="${X(b.fc)-8}" y="${key=='g'?280:40}" text-anchor="end" style="fill:var(--hot)">fc = ${fF(b.fc)}</text>`;
+    s+=S.pts.filter(p=>inside(p.f)).map(p=>`<circle cx="${X(+p.f)}" cy="${Y(+p[key])}" r="8" fill="var(--hot)"/>`).join('')+(inside(S.f)?`<circle cx="${X(S.f)}" cy="${Y(b[key])}" r="10" fill="none" stroke="var(--ink)" stroke-width="4"/>`:'');$(id).innerHTML=s};
+  draw('gA',q=>290-q*260,[[0,'0'],[.5,'0.5'],[1,'1']],x=>1/Math.sqrt(1+x*x),'g');
+  draw('gP',q=>30+q/90*260,[[0,'0°'],[45,'−45°'],[90,'−90°']],x=>Math.atan(x)*180/Math.PI,'phi');
+  $('rs').textContent=S.pts.length?`${S.pts.length} point${S.pts.length>1?'s':''} recorded.`+(S.theo?` At fc, U ÷ E is 0.71 and φ is −45°.`:''):'No points recorded yet.';
+}
+/* keep one to ten periods on the screen when the frequency changes */
+const fit=()=>{const n=$('td').value*1e-5*S.f;if(n<1.2||n>10){auto();bench()}};
+$('bf').oninput=e=>{setF(10**e.target.value);fit()};$('pf').oninput=e=>{setF(10**e.target.value);auto();bench()};$('bn').oninput=e=>{if(+e.target.value>=.1){setF(+e.target.value,'bn');fit()}};$('bn').onchange=e=>{setF(+e.target.value);fit()};
+['be','td','v1','v2'].forEach(i=>$(i).oninput=bench);
+['br','bc','brx','bcx'].forEach(i=>$(i).oninput=()=>{S.pts=[];auto();bench()});
+all('[data-p]').forEach(x=>x.onclick=()=>{$('br').value=1000;$('bc').value=x.dataset.p;S.pts=[];setF(B().fc);auto();bench()});
+all('#wave button').forEach(x=>x.onclick=()=>{S.w=x.dataset.w;bench()});
+['mark','meas','theo','hold'].forEach(i=>$(i).onclick=()=>{S[i]=!S[i];bench()});
+$('auto').onclick=()=>{auto();bench()};all('[data-f]').forEach(x=>x.onclick=()=>{setF(B().fc*x.dataset.f);auto();bench()});
+$('rec').onclick=()=>{const b=B();S.w='sine';S.pts=S.pts.filter(p=>Math.abs(p.f/S.f-1)>.01);S.pts.push({f:S.f,g:b.g,phi:b.phi});bench()};$('undo').onclick=()=>{S.pts.pop();bench()};$('clr').onclick=()=>{S.pts=[];bench()};
+
+/* experiments and problems */
+const X=[
+{t:'Catch the charging curve',f:50,w:'square',td:500,s:['Choose a square wave at 50 Hz, amplitude 5 V.','Set the time scale to 500 µs per square. The generator jumps up at the middle of the screen.','The capacitor climbs from −5 V to +5 V. After one τ it has done 63% of that climb, so it is at about +1.3 V.','Measure the time from the jump to +1.3 V.'],q:'Your τ in ms',a:1,tol:.17,no:'Count from the centre line to where the blue curve reaches +1.3 V. Two squares of 500 µs make 1 ms.',ok:'Yes. R × C = 1 kΩ × 1 µF = 1 ms.'},
+{t:'Slow signal, fast signal',f:20,w:'sine',s:['Choose a sine wave at 20 Hz. Compare the heights of the two curves.','Change the frequency to 750 Hz and press Auto set.','Read U, the height of the blue curve above the centre line. Check the CH2 V / div setting.','Divide by E, the height of the yellow curve.'],q:'U ÷ E at 750 Hz',a:.208,tol:.03,no:'U is a little over 1 V. Multiply the squares by the CH2 setting, then divide by 5 V.',ok:'Yes. Only about a fifth of the signal gets through.'},
+{t:'Measure the phase shift',f:159,w:'sine',td:500,s:['Choose a sine wave at 159 Hz, with 500 µs per square.','Find where yellow crosses the centre line going up, then where blue does. The gap is Δt.','The period is T = 1 ÷ f, about 6.3 ms.','Calculate φ = 360 × Δt ÷ T.'],q:'Size of φ in degrees',a:45,tol:5,no:'Δt is a little more than one and a half squares, about 0.79 ms. Try 360 × 0.79 ÷ 6.3.',ok:'Yes, about 45°. This is the special frequency fc.'},
+{t:'Map the whole circuit',f:10,w:'sine',s:['Start at 10 Hz and press “Record this point” below.','Repeat at 20, 50, 100, 200, 500, 1000 and 2000 Hz.','Look at the shape of both plots, then reveal the theory.','Find the frequency where φ is −45°.'],q:'That frequency in Hz',a:159,tol:15,no:'Look between 100 and 200 Hz, and use the “Special 45° point” button to check.',ok:'Yes. fc = 1 ÷ (2π × R × C) = 159 Hz.'}];
+const Q=[
+{t:'Find the time constant',p:'R = 10 kΩ and C = 470 µF. What is τ in seconds?',a:4.7,tol:.05,m:'10 kΩ = 10 000 Ω and 470 µF = 0.000 47 F. τ = 10 000 × 0.000 47 = 4.7 s.'},
+{t:'How long until it is full?',p:'Same circuit. How many seconds until the capacitor counts as full?',a:23.5,tol:.6,m:'Full means five time constants: 5 × 4.7 = 23.5 s.'},
+{t:'Voltage after one τ',p:'The battery is 9 V and the capacitor starts empty. What is its voltage after one τ?',a:5.7,tol:.11,m:'63% of 9 V: 0.63 × 9 = 5.7 V.'},
+{t:'Design a timer',p:'You have a 1000 µF capacitor and want τ = 3 s. Which resistor, in kΩ?',a:3,tol:.05,m:'Turn the formula round: R = τ ÷ C = 3 ÷ 0.001 = 3000 Ω = 3 kΩ.'},
+{t:'Read an oscilloscope',p:'One full wave covers 5 squares at 0.2 ms per square. What is the frequency in Hz?',a:1000,tol:10,m:'T = 5 × 0.2 ms = 1 ms = 0.001 s. f = 1 ÷ T = 1 ÷ 0.001 = 1000 Hz.'},
+{t:'Calculate a phase shift',p:'The capacitor is 50 µs late and the period is 400 µs. How many degrees is the delay?',a:45,tol:.6,m:'φ = 360 × 50 ÷ 400 = 45°. The capacitor is late, so we write −45°.'}];
+const form=(id,l)=>`<label for="${id}">${l}<input id="${id}" type="number" step="any" inputmode="decimal"></label><button type="button" data-c="${id}">Check</button><output id="${id}o" aria-live="polite"></output>`;
+$('exps').innerHTML=X.map((e,i)=>`<article><h3>${e.t}</h3><ol>${e.s.map(s=>`<li>${s}</li>`).join('')}</ol><div class="row"><button type="button" class="main" data-x="${i}">Set up the bench</button></div><div class="ans">${form('x'+i,e.q)}</div></article>`).join('');
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><h3>${q.t}</h3><p>${q.p}</p><div class="ans">${form('q'+i,'Your answer')}</div><details><summary>Show the method</summary>${q.m}</details></div>`).join('');
+const done=new Set(),score=()=>$('score').textContent=`${done.size} of ${Q.length} solved`;score();
+all('[data-c]').forEach(b=>{const id=b.dataset.c,o=id[0]=='x'?X[id[1]]:Q[id[1]],go=()=>{const n=$(id).value,ok=n!==''&&Math.abs(Math.abs(n)-o.a)<=o.tol;$(id+'o').textContent=n===''?'Type a number first.':ok?(o.ok||'Correct!'):(o.no||'Not yet. Check your units and try again.');if(id[0]=='q'){ok?done.add(id):done.delete(id);score()}};b.onclick=go;$(id).onkeydown=e=>{if(e.key=='Enter')go()}});
+all('[data-x]').forEach(b=>b.onclick=()=>{const e=X[b.dataset.x];S.w=e.w;S.meas=false;$('br').value=1000;$('bc').value=1000;$('be').value=5;setF(e.f);auto();if(e.td)$('td').value=e.td;bench();$('bench').querySelector('.gear').scrollIntoView({behavior:calm?'auto':'smooth'})});
+
+/* real build */
+const th=t=>9*(1-Math.exp(-t/4.7)),ts=[0,5,10,15,20,25];
+$('tb').innerHTML=ts.map(t=>`<tr><td>${t} s</td><td>${th(t).toFixed(1)} V</td><td><input id="m${t}" type="number" step="0.01" min="0" max="12" aria-label="Measured voltage at ${t} seconds"></td></tr>`).join('');
+function real(){const x=t=>60+t/25*510,y=u=>270-u/10*240;$('gB').innerHTML=[0,3,6,9].map(u=>`<path d="M60 ${y(u)}H570" stroke="var(--line)" opacity=".5"/><text x="50" y="${y(u)+7}" text-anchor="end">${u} V</text>`).join('')+ts.map(t=>`<text x="${x(t)}" y="302" text-anchor="middle">${t} s</text>`).join('')+`<path d="${path(80,u=>[x(u*25),y(th(u*25))])}" fill="none" stroke="var(--sea)" stroke-width="5"/>`+ts.filter(t=>$('m'+t).value!=='').map(t=>`<circle cx="${x(t)}" cy="${y(Math.min(10,+$('m'+t).value))}" r="9" fill="var(--hot)"/>`).join('')}
+ts.forEach(t=>$('m'+t).oninput=real);real();
+$('plan').innerHTML=[[10,'Flip the switch, compare with the water tank'],[15,'Time constant, first four problems'],[25,'Build the battery circuit and measure'],[25,'GBF and oscilloscope experiments'],[10,'Phase shift, last two problems'],[5,'Each team shares one surprise']].map(([m,t])=>`<div><i style="flex:0 0 ${m*1.4+22}%">${m} min</i><span>${t}</span></div>`).join('');
+
+
+/* hear the filter: one-pole low-pass, same law as the RC circuit */
+{
+let ac,osc,gain,flt;const cut=()=>1/(TAU*10**$('sf').value*1e-7);
+const wire=()=>{const a=Math.exp(-TAU*cut()/ac.sampleRate),n=ac.createIIRFilter([1-a],[1,-a]);osc.disconnect();flt?.disconnect();flt=n;osc.connect(n).connect(gain)};
+const draw=()=>{const fc=cut();$('sfO').textContent=sig(10**$('sf').value/1000,2)+' kΩ, fc = '+Math.round(fc)+' Hz';let s='';for(let k=1;k<=16;k++){const h=230/k**.6,g=1/Math.hypot(1,k*110/fc),x=30+(k-1)*35;s+=`<rect x="${x}" y="${250-h}" width="24" height="${h}" rx="4" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="${x}" y="${250-h*g}" width="24" height="${h*g}" rx="4" fill="var(--hot)"/>`}$('sg').innerHTML=s+'<text x="30" y="285">low notes</text><text x="579" y="285" text-anchor="end">high notes</text>'};
+$('sf').oninput=()=>{draw();if(osc)wire()};
+$('snd').onclick=()=>{if(osc){osc.stop();osc.disconnect();osc=null}else{try{ac=ac||new AudioContext();ac.resume();gain=ac.createGain();gain.gain.value=.12;gain.connect(ac.destination);osc=ac.createOscillator();osc.type='sawtooth';osc.frequency.value=110;wire();osc.start()}catch{osc=null;$('snd').textContent='Sound is not available here';return}}press($('snd'),!!osc);$('snd').textContent=osc?'Stop the sound':'Play the sound'};
+draw();
+}
+
+/* step by step, true or false, saved answers */
+{
+const M=[[0, "Start", "The switch closes", "The capacitor is empty, so nothing pushes back. The full battery voltage is across the resistor and the current is at its highest."], [0.2, "1 τ", "63% of the way", "The capacitor already holds 63% of the battery voltage. It pushes back, so only 37% of the starting current is left."], [0.4, "2 τ", "86% of the way", "Each τ covers 63% of what is left. The steps get smaller and smaller because the push that remains is smaller."], [0.6, "3 τ", "95% of the way", "Only 5% is missing. On a normal voltmeter the numbers now change very slowly."], [0.985, "5 τ", "Practically full", "More than 99%. The current has almost stopped: a full capacitor blocks a steady current."]],TF=[["At the very start of charging, the current is at its highest.", 1, "The empty capacitor does not push back yet."], ["Doubling R makes the capacitor charge twice as fast.", 0, "τ = R × C doubles, so it takes twice as long."], ["After one τ the capacitor is completely full.", 0, "It is at 63%. We call it full after about 5 τ."], ["With a sine wave, the capacitor voltage peaks after the generator.", 1, "That delay is the phase shift."], ["An RC low-pass filter lets fast signals through and blocks slow ones.", 0, "It is the opposite: slow signals pass, fast ones are squashed."]];
+const cu=t=>5*(1-Math.exp(-5*t)),ci=t=>5*Math.exp(-5*t),Yu=v=>270-v*42;
+$('stb').innerHTML=M.map((m,i)=>`<button type="button" data-s="${i}">${m[1]}</button>`).join('');
+const X=t=>50+t*520;
+function step(){const t=+$('stp').value;let k=0;M.forEach((m,i)=>{if(t>=m[0]-.012)k=i});
+  all('[data-s]').forEach((b,i)=>press(b,i==k));$('stt').textContent=M[k][2];$('std').textContent=M[k][3];
+  $('stg').innerHTML=`<path d="M50 ${Yu(5)}H570" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 6"/><path d="M50 ${Yu(0)}H570" stroke="var(--line)" stroke-width="2"/><path d="${path(160,q=>[X(q),Yu(cu(q))])}" fill="none" stroke="var(--hot)" stroke-width="6"/><path d="${path(160,q=>[X(q),Yu(ci(q))])}" fill="none" stroke="var(--sea)" stroke-width="5" stroke-dasharray="12 7"/><path d="M${X(t)} 40V285" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(t)}" cy="${Yu(cu(t))}" r="10" fill="var(--hot)"/><circle cx="${X(t)}" cy="${Yu(ci(t))}" r="10" fill="var(--sea)"/><text x="50" y="25" style="fill:var(--hot)">Capacitor voltage</text><text x="570" y="25" text-anchor="end" style="fill:var(--sea)">Current (dashed)</text><text x="570" y="310" text-anchor="end">time →</text><text x="42" y="${Yu(0)+7}" text-anchor="end">0</text>`}
+$('stp').oninput=step;all('[data-s]').forEach(b=>b.onclick=()=>{$('stp').value=M[b.dataset.s][0];step()});step();
+$('tf').innerHTML=TF.map((q,i)=>`<div><p>${q[0]}</p><span class="row" style="margin:0"><button type="button" data-t="${i}" data-v="1">True</button><button type="button" data-t="${i}" data-v="0">False</button></span><output id="tf${i}" aria-live="polite"></output></div>`).join('');
+all('[data-t]').forEach(b=>b.onclick=()=>{const q=TF[b.dataset.t];all(`[data-t="${b.dataset.t}"]`).forEach(x=>press(x,x==b));$('tf'+b.dataset.t).textContent=(+b.dataset.v==q[1]?'Right. ':'Not quite. ')+q[2]});
+const KEY='rc-workshop-v1',keep=()=>all('#exps input,#qs input,#tb input,#fs input');
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');keep().forEach(e=>{if(typeof d[e.id]=='string')e.value=d[e.id]})}catch{}all('[data-c]').forEach(b=>{if($(b.dataset.c).value!=='')b.click()});real()};
+load();document.addEventListener('input',()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(keep().map(e=>[e.id,e.value]))))}catch{}});
+$('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}keep().forEach(e=>e.value=e.defaultValue);all('.ans output').forEach(o=>o.textContent='');done.clear();score();real()};
+if(location.protocol=='file:'||location.hostname.endsWith('.github.io'))$('other').hidden=false;
+}
+
+
+/* calculator, hand calculation, component codes, report */
+{
+const sup=n=>String(n).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻'),sci=x=>{if(!isFinite(x))return'?';if(x==0)return'0';const e=Math.floor(Math.log10(Math.abs(x)));return e>=-2&&e<5?sig(x,4):sig(x/10**e,3)+' × 10'+sup(e)};
+const tm=s=>s>=1?sig(s)+' s':s>=1e-3?sig(s*1e3)+' ms':s>=1e-6?sig(s*1e6)+' µs':sig(s*1e9)+' ns',hz=f=>f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz',val=i=>+$(i).value*($(i+'u')?+$(i+'u').value:1);
+const row=(a,b,c)=>`<li><span>${a}</span><b class="big">${b}</b><span>${c}</span></li>`;
+const calc=()=>{const R=val('kR'),C=val('kC'),E=val('kE'),t=val('kt'),f=val('kf'),T=R*C,u=E*(1-Math.exp(-t/T)),fc=1/(TAU*T),x=f/fc,g=1/Math.hypot(1,x),p=Math.atan(x)*180/Math.PI;
+  if(!(R>0&&C>0)){$('cst').innerHTML='<li>Type a resistor and a capacitor above zero.</li>';return}
+  $('cst').innerHTML=row('Convert to ohms and farads',`${sci(R)} Ω, ${sci(C)} F`,'Always do this first. Most mistakes come from units.')+row('τ = R × C','τ = '+tm(T),'The capacitor makes 63% of its journey in this time.')+row('Full after 5 × τ',tm(5*T),'More than 99% charged.')+row(`u = E × (1 − e^(−t ÷ τ)), with t ÷ τ = ${sig(t/T)}`,'u = '+sig(u)+' V',`That is ${sig(100*u/E||0)}% of ${sig(E)} V, starting from empty.`)+row('fc = 1 ÷ (2π × R × C)','fc = '+hz(fc),'Slower sine waves pass, faster ones are squashed.')+row(`U ÷ E = 1 ÷ √(1 + (f ÷ fc)²), with f ÷ fc = ${sig(x)}`,'U = '+sig(E*g)+' V',`U ÷ E = ${sig(g)}`)+row('φ = −arctan(f ÷ fc)','φ = −'+sig(p)+'°',f>0?`The capacitor is ${tm(p/360/f)} late.`:'')};
+all('#calc input,#calc select').forEach(e=>e.oninput=calc);
+const euler=()=>{const h=+$('es').value,T=4.7,P=[];let t=0,u=0;while(t<=16.001){const d=(9-u)*h/T;P.push([t,u,9-u,d]);u+=d;t+=h}
+  const X=s=>50+s/16*530,Y=v=>265-v*24;$('eg').innerHTML=[0,3,6,9].map(v=>`<path d="M50 ${Y(v)}H580" stroke="var(--line)" opacity=".5"/><text x="42" y="${Y(v)+7}" text-anchor="end">${v}</text>`).join('')+`<path d="${path(80,q=>[X(q*16),Y(9*(1-Math.exp(-q*16/T)))])}" fill="none" stroke="var(--sea)" stroke-width="5"/><path d="M${P.map(p=>X(p[0])+' '+Y(p[1])).join('L')}" fill="none" stroke="var(--hot)" stroke-width="3"/>`+P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="6" fill="var(--hot)"/>`).join('')+'<text x="580" y="292" text-anchor="end">blue: exact, pink: steps</text>';
+  $('et').innerHTML=P.slice(0,8).map(p=>`<tr><td>${sig(p[0])}</td>${p.slice(1).map(v=>`<td>${v.toFixed(2)}</td>`).join('')}</tr>`).join('')};
+$('es').oninput=euler;
+const HEX=['#111','#7a4a21','#d22','#f47b00','#f5d800','#2a9d3a','#1f5fd0','#8a3fc0','#8b8b8b','#fff'];
+const code=()=>{const[a,b,c]=['b1','b2','b3'].map(i=>+$(i).value),R=(a*10+b)*10**c;$('rsO').textContent=(a*10+b)+' × '+(10**c).toLocaleString('en')+' = '+(R>=1e6?sig(R/1e6)+' MΩ':R>=1e3?sig(R/1e3)+' kΩ':sig(R)+' Ω');
+  $('rsv').innerHTML='<path class="wire" d="M10 55H390"/><rect x="80" y="18" width="240" height="74" rx="26" fill="#e8c99b" stroke="var(--ink)" stroke-width="4"/>'+[a,b,c].map((k,i)=>`<rect x="${120+i*42}" y="20" width="22" height="70" fill="${HEX[k]}"/>`).join('')+'<rect x="272" y="20" width="16" height="70" fill="#c9a227"/>';
+  const s=$('cc').value,ok=/^[1-9]\d[0-7]$/.test(s),p=ok?+s.slice(0,2)*10**+s[2]:0;$('ccT').textContent=s.slice(0,3);$('ccO').textContent=ok?`${s.slice(0,2)} then ${s[2]} zero${s[2]==1?'':'s'} = ${p>=1e6?sig(p/1e6)+' µF':p>=1e3?sig(p/1e3)+' nF':p+' pF'}`:'Type three digits, like 153';};
+['b1','b2','b3','cc'].forEach(i=>$(i).oninput=code);
+const dots='..............................................................';
+const report=()=>{const g=ts.map(t=>[t,$('m'+t).value]).filter(p=>p[1]!==''),d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),P=[...S.pts].sort((a,b)=>a.f-b.f),b=B();
+return`RC CIRCUIT: LAB REPORT
+Names: ${$('rn').value||dots.slice(0,30)}
+Date: ${d}
+
+1. Aim
+In one sentence, what did you want to find out?
+${dots}
+
+2. Circuit
+Draw the circuit: generator, R, C, ground, CH1 and CH2.
+Battery circuit: R = 10 kΩ, C = 470 µF, E = 9 V. Expected time constant: 4.7 s.
+Fast circuit: R = ${nameR(b.R)}, C = ${nameC(b.C*1e9)}. Expected time constant: ${fT(b.tau)}, expected fc: ${fF(b.fc)}.
+
+3. Charging measurements
+${g.length?g.map(p=>`t = ${p[0]} s: measured ${p[1]} V, theory ${th(p[0]).toFixed(1)} V`).join('\n'):'No measurements typed in the table yet.'}
+
+4. Sine wave measurements${P.length?' (virtual bench)':''}
+${P.length?P.map(p=>`f = ${fF(p.f)}: U/E = ${sig(p.g)}, phase shift = -${(+p.phi).toFixed(1)}°`).join('\n'):'No points recorded yet.'}
+
+5. Checking the formulas
+For the amplitude, plot (E/U)² against ω². Expected: a straight line starting at 1, with slope τ².
+For the phase shift, plot tan(φ) against ω. Expected: a straight line through 0, with slope -τ.
+My slope gives τ = ${dots.slice(0,14)}
+
+6. Discussion
+How close are your values to theory? Name one source of error.
+${dots}
+${dots}
+
+7. Conclusion
+What does an RC circuit do to slow signals and to fast ones?
+${dots}`};
+$('rb').onclick=()=>{$('rx').value=report()};$('rx').value=report();
+$('cp').onclick=async()=>{const t=$('rx');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.select();try{ok=document.execCommand('copy')}catch{}}$('cpO').textContent=ok?'Copied. Paste it into your document.':'Select the text and copy it with Ctrl+C.'};
+const redo=()=>{calc();euler();code();$('rx').value=report()};redo();document.addEventListener('restored',redo);
+}
+
+/* keep work across page updates */
+const hot=window.claude?.hot;
+try{hot?.snapshot(()=>({v:Object.fromEntries(all('input,select').map(e=>[e.id,e.value])),S,d:[...done]}))}catch{}
+const start=d=>{queueMicrotask(()=>document.dispatchEvent(new Event('restored')));if(d?.v){for(const k in d.v)if($(k))$(k).value=d.v[k];Object.assign(S,d.S);(d.d||[]).forEach(x=>done.add(x));score();real()}bench();
+  let last=0,ph=0;hero(0);requestAnimationFrame(function loop(n){const dt=Math.min(.05,(n-(last||n))/1000);last=n;hero(dt);
+    if(!calm){ph+=dt;if(!S.hold){ang=(ang+dt*1.1)%TAU;phasor()}
+      const b=B(),p=$('pw'),L=p.getTotalLength(),off=Math.sin(ph*3)*26*Math.sqrt(1-b.g*b.g);[...$('wdots').children].forEach((c,k)=>{const q=p.getPointAtLength((k+.5)*L/14+off),gap=q.x>515&&q.y>130&&q.y<170;c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.style.opacity=gap?0:1})}
+    requestAnimationFrame(loop)})};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>

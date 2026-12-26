@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RLC circuit workshop</title>
+<meta name="claude:search" content="An interactive physics workshop about the RLC circuit for students around 14. It opens with an introduction to the parts and a step-by-step explanation. Students flip a switch and watch the voltage bounce, compare it with a block on a spring, use a virtual signal generator (GBF), decade resistance box and oscilloscope, hunt for the critical resistance, measure the pseudo-period and logarithmic decrement, explore resonance, solve problems, use a line-by-line calculator, read component codes, build a lab report and check their lab results with a z-score. Light blue and plum lab simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3f3ff,#0f2136);--card:light-dark(#fff,#1a3350);--ink:light-dark(#2b1740,#f6effc);--sun:light-dark(#9ed6ff,#1f4f7d);--soft:light-dark(#c9e8ff,#16304c);--line:light-dark(#6d819c,#93abc6);--hot:light-dark(#c2265a,#ff7d9b);--sea:light-dark(#1769c9,#6cb8ff);--btn:light-dark(#2b1740,#9ed6ff);--btnt:light-dark(#fff,#2b1740)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.band>*{max-width:1200px;margin-inline:auto}.sun{background:var(--sun)}.soft{background:var(--soft)}
+h1,h2,h3{font-family:Fredoka,"Trebuchet MS",sans-serif;line-height:1.08;font-weight:600;margin:0 0 .4em}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:22px}
+p{max-width:66ch;margin:0 0 1em}.band>p{margin-inline:auto;max-width:1200px;padding-right:max(0px,calc(min(100vw - 10vw,1200px) - 66ch))}
+svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font:700 20px "Nunito Sans",system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:2px solid var(--btn);border-radius:12px;background:none;font-weight:700;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.main,button[aria-pressed=true]{background:var(--btn);color:var(--btnt)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{width:100%;height:44px;accent-color:var(--hot);margin:0}
+input[type=number],select{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card);padding:4px 10px;width:100%}
+label{display:block;font-weight:700}label output{float:right}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-block:10px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(20px,3vw,40px)}
+.big{font:600 30px/1.1 Fredoka,sans-serif;display:block;font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border-radius:22px;padding:16px}.wire{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+@media(min-width:760px){nav.scroll{flex-wrap:wrap;gap:0 20px}}#recap .parts{grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>#top{padding-top:28px}#top .two{align-items:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}nav{display:flex;gap:20px;margin-bottom:22px!important}nav a{color:inherit;font-weight:700;padding-block:10px}#sw{transition:transform .2s}</style>
+<header id="top" class="band sun">
+<nav class="scroll" aria-label="Sections"><a href="#intro">Start here</a><a href="#steps">Step by step</a><a href="#spring">Spring</a><a href="#three">Three behaviours</a><a href="#bench">GBF and scope</a><a href="#damp">Damping</a><a href="#lab">Experiments</a><a href="#reso">Resonance</a><a href="#solve">Solve it</a><a href="#calc">Calculator</a><a href="#recap">Recap</a><a href="#deep">Go deeper</a><a href="#sheet">Lab sheet</a><a href="#kit">Parts and faults</a><a href="#report">Report</a><a id="other" href="index.html" hidden>RC workshop</a></nav>
+<div class="two"><div>
+<h1>Why does the voltage bounce?</h1>
+<p>Add a coil (L) to a resistor and a capacitor. A coil hates sudden changes: once current is flowing, it keeps pushing. So the capacitor fills too far, comes back, and overshoots again. Flip the switch.</p>
+<div class="row"><button class="main sw" type="button">Switch to 0 V</button></div>
+<label for="hr">Total resistance <output id="hrO"></output></label><input id="hr" type="range" min="2" max="4.08" step="0.005" value="2.32">
+<div class="row"><button type="button" data-r="150">Bouncy</button><button type="button" data-r="3849">Just right</button><button type="button" data-r="12000">Sluggish</button></div>
+<p style="margin:0">Slowed down 6000 times so you can see it. L = 100 mH, C = 27 nF.</p>
+</div><div class="panel">
+<svg viewBox="0 0 640 350" role="img" aria-label="Animated RLC circuit with a battery, a switch, a resistor, a coil and a capacitor">
+<path class="wire" d="M70 150V60H170M240 60H268M348 60H385M489 60H540V168M540 194V300H70V178M170 130V300"/>
+<path d="M44 150H96" stroke="var(--hot)" stroke-width="6"/><path d="M56 178H84" stroke="var(--ink)" stroke-width="11"/><text x="104" y="172">5 V</text><text x="26" y="142">+</text>
+<rect x="268" y="42" width="80" height="36" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text x="308" y="67" text-anchor="middle">R</text>
+<path id="glow" d="M385 60a13 16 0 0 1 26 0a13 16 0 0 1 26 0a13 16 0 0 1 26 0a13 16 0 0 1 26 0" fill="none" stroke="var(--hot)" stroke-width="22" stroke-linecap="round"/><path class="wire" d="M385 60a13 16 0 0 1 26 0a13 16 0 0 1 26 0a13 16 0 0 1 26 0a13 16 0 0 1 26 0"/><text x="437" y="98" text-anchor="middle">L</text>
+<path d="M500 168H580" stroke="var(--hot)" stroke-width="8"/><path d="M500 194H580" stroke="var(--sea)" stroke-width="8"/><text x="592" y="188">C</text><g id="chg"></g>
+<circle cx="170" cy="60" r="8" fill="var(--ink)"/><circle cx="170" cy="130" r="8" fill="var(--ink)"/><g id="sw" style="transform-origin:240px 60px"><path d="M240 60H172" stroke="var(--hot)" stroke-width="8" stroke-linecap="round"/></g><circle cx="240" cy="60" r="9" fill="var(--ink)"/>
+<path id="pc" fill="none" d="M70 178V60H540V300H70V178"/><path id="pd" fill="none" d="M540 194V300H170V130L240 60H540V168"/><g id="dots" fill="var(--hot)"></g>
+<text id="hs" x="350" y="160" text-anchor="middle"></text><text id="hv" x="350" y="215" text-anchor="middle" style="font:600 48px Fredoka,sans-serif"></text><text x="350" y="245" text-anchor="middle">on the capacitor</text>
+</svg></div></div></header>
+<style>.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px;margin-block:20px 32px!important}.parts svg{max-height:120px;margin-bottom:8px}.parts p,.uses p{margin:0 0 .5em}.uses{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px 28px}dl{margin:0}dt{font-weight:700}dd{margin:0 0 10px}.goal{padding-left:1.2em;margin:0}.goal li{margin-bottom:8px}
+@keyframes go{from{transform:translateX(0)}to{transform:translateX(60px)}}@keyframes pul{0%,100%{opacity:.1}50%{opacity:1}}.mv{animation:go 1.6s linear infinite}.pu{animation:pul 2.6s ease-in-out infinite}</style>
+<section class="band soft" id="intro"><h2>Start here: meet the parts</h2><p>An RLC circuit has three parts in one loop. The capacitor and the coil both store energy, in two different ways, and they swap it back and forth. That is what makes the voltage bounce. If you have done the RC workshop, only the coil is new.</p><div class="parts"><div class="panel"><svg viewBox="0 0 240 120" aria-hidden="true"><path class="wire" d="M0 60H70 M170 60H240"/><rect x="70" y="38" width="100" height="44" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><g class="mv" fill="var(--hot)"><circle cx="-50" cy="60" r="6"/><circle cx="10" cy="60" r="6"/><circle cx="70" cy="60" r="6"/><circle cx="130" cy="60" r="6"/><circle cx="190" cy="60" r="6"/></g></svg><h3>Resistor R</h3><p>It slows the current down and turns electrical energy into heat. In this circuit it plays the part of friction: it makes the bounces die out.</p><p><b>Unit:</b> ohm (Ω)</p></div><div class="panel"><svg viewBox="0 0 240 120" aria-hidden="true"><path class="wire" d="M0 60H60 M180 60H240"/><g class="pu" fill="none" stroke="var(--hot)" stroke-width="4"><ellipse cx="120" cy="56" rx="78" ry="34"/><ellipse cx="120" cy="56" rx="100" ry="50"/></g><path class="wire" d="M60 60a15 22 0 0 1 30 0a15 22 0 0 1 30 0a15 22 0 0 1 30 0a15 22 0 0 1 30 0"/></svg><h3>Coil L</h3><p>A long wire wound in loops. A current through it creates a magnetic field, which stores energy. It resists change: a current that flows wants to keep flowing.</p><p><b>Unit:</b> henry (H), usually mH</p></div><div class="panel"><svg viewBox="0 0 240 120" aria-hidden="true"><path class="wire" d="M0 60H106 M134 60H240"/><path d="M106 20V100" stroke="var(--hot)" stroke-width="8"/><path d="M134 20V100" stroke="var(--sea)" stroke-width="8"/><g class="pu"><text x="80" y="42">+</text><text x="80" y="92">+</text><text x="146" y="42">−</text><text x="146" y="92">−</text></g></svg><h3>Capacitor C</h3><p>Two metal plates that face each other without touching. Charge piles up on them and stores energy in an electric field.</p><p><b>Unit:</b> farad (F), usually µF or nF</p></div></div>
+<div class="two"><div><h3>By the end you will be able to</h3><ul class="goal"><li>explain why the voltage goes past 5 V and comes back</li><li>recognise the three behaviours on an oscilloscope</li><li>measure a pseudo-period and how fast bounces shrink</li><li>find the resistance that stops the bouncing</li><li>decide whether a measurement agrees with theory</li></ul></div><div><h3>Words to know</h3><dl><dt>Overshoot</dt><dd>Going past the final value before settling.</dd><dt>Pseudo-period T</dt><dd>Time between two peaks. “Pseudo” because each peak is lower than the last, so it never repeats exactly.</dd><dt>Damping</dt><dd>Losing a share of the energy at each bounce.</dd><dt>Quality factor Q</dt><dd>A number that says how well the circuit bounces. High Q, many bounces.</dd></dl></div></div>
+<h3 style="margin-top:24px">Where you meet RLC circuits</h3><div class="uses"><p><b>Radio tuning.</b> A coil and a capacitor pick one station out of hundreds.</p><p><b>Contactless cards.</b> The card and the reader are tuned to the same frequency, 13.56 MHz.</p><p><b>Metal detectors.</b> Metal near the coil changes the circuit’s natural rhythm.</p><p><b>Wireless charging.</b> Tuned coils pass energy across a small gap.</p></div></section>
+
+<section class="band" id="steps"><h2>The first bounce, step by step</h2><p>Drag the cursor or press a step. The key is that voltage and current do not peak at the same moment. The dashed grey line is the generator’s 5 V.</p><div class="two"><svg id="stg" viewBox="0 0 600 320" role="img" aria-label="Voltage and current over time with a movable cursor"></svg>
+<div><div class="row" id="stb"></div><label for="stp">Move through time</label><input id="stp" type="range" min="0" max="1" step="0.002" value="0"><h3 id="stt"></h3><p id="std" aria-live="polite" style="min-height:8em"></p></div></div></section>
+
+<style>#hist{background:var(--card);border-radius:16px}.en{display:grid;gap:8px;margin-top:14px}.en div{display:grid;grid-template-columns:6em 1fr;align-items:center;font-weight:700}.en i{display:block;height:26px;border-radius:8px;min-width:3px}</style>
+<section class="band" id="spring"><h2>It behaves like a block on a spring</h2>
+<p>The switch suddenly moves the wall. The spring pulls the block, the block builds up speed and flies past its resting place. The thicker the liquid around it, the sooner it stops. The two pictures follow the same equation.</p>
+<div class="two"><div><svg viewBox="0 0 600 230" role="img" aria-label="Block on a spring that follows the capacitor voltage">
+<rect id="liq" x="0" y="40" width="600" height="150" rx="12" fill="var(--sea)"/><path d="M0 172H600" stroke="var(--ink)" stroke-width="5"/><path id="wall" class="wire" stroke-width="10"/><path id="spr" class="wire"/><path id="rest" stroke="var(--hot)" stroke-width="4" stroke-dasharray="8 7"/><text id="restT" y="26" text-anchor="middle">resting place</text><rect id="blk" y="102" width="70" height="68" rx="10" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text id="blkT" y="143" text-anchor="middle">L</text>
+<text x="10" y="215">spring = capacitor</text><text x="590" y="215" text-anchor="end">liquid = resistance</text></svg>
+<div class="row"><button class="main sw" type="button">Switch to 0 V</button></div>
+<div class="en"><div>Capacitor<i id="eC" style="background:var(--sea)"></i></div><div>Coil<i id="eL" style="background:var(--hot)"></i></div></div><p style="margin-top:10px">Energy stored in each part. They pass it back and forth while the resistor turns it into heat. Switch to 0 V to see the trade clearly.</p></div>
+<div><h3>Voltage on the capacitor, live</h3><svg id="hist" viewBox="0 0 600 320" role="img" aria-label="Live graph of the capacitor voltage"></svg></div></div></section>
+
+<style>.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px}.three svg{margin-bottom:10px}.three p{margin:0}</style>
+<section class="band sun" id="three"><h2>One circuit, three behaviours</h2>
+<p>The quality factor Q tells you which one you get. A high Q means many bounces. The border is exactly Q = ½.</p>
+<div class="three" id="reg"></div>
+<div class="two" style="margin-top:28px"><div><span class="big">Q = √(L ÷ C) ÷ R<sub>tot</sub></span><p>R<sub>tot</sub> is every resistance in the loop: the box, the generator’s own 50 Ω and the wire of the coil.</p></div><div><span class="big">R<sub>critical</sub> = 2 × √(L ÷ C)</span><p>With L = 100 mH and C = 27 nF this is about 3850 Ω. Car suspension uses the same idea: enough damping to stop the bouncing, but not so much that it feels stiff.</p></div></div></section>
+
+<style>.gear{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px;align-items:start}.box{background:#3a2550;color:#fff;border-radius:22px;padding:18px;--ink:#fff;--bg:#24153a;--card:#24153a;--line:#a792bd;--btn:#9ed6ff;--btnt:#2b1740;--hot:#ff7d9b}.lcd{background:#9ed6ff;color:#2b1740;border-radius:10px;padding:8px 14px;text-align:right;font:600 30px Fredoka,sans-serif}#scr{background:#0f1f1c;border-radius:12px}#scr text{font-size:15px}#mt{font-weight:700;font-size:16px;line-height:1.45;margin:12px 0 0;min-height:4.4em}.k{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px;margin-top:12px}.k select,.k input{padding:4px 8px;font-size:16px}#wiring{max-width:800px}.dec{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin-block:10px 16px}.dec button{width:100%;padding:0}.dec b{font:600 30px Fredoka,sans-serif;display:block}.dec small{font-size:14px}</style>
+<section class="band" id="bench"><h2>Test bench: GBF, decade box and oscilloscope</h2>
+<p>The signal generator (GBF) sends a voltage that moves between 0 and 5 V. With a 50 Hz square wave, the circuit gets a fresh kick 50 times per second. Try the sine and triangle shapes too. The decade box is a resistor you can dial, one digit at a time.</p>
+<svg id="wiring" viewBox="0 0 800 290" role="img" aria-label="Wiring: generator, decade box, coil and capacitor in series; channel 1 on the generator, channel 2 on the capacitor">
+<path class="wire" d="M150 70H230M350 70H400M504 70H590V138M590 162V240H150"/><rect x="20" y="40" width="130" height="225" rx="16" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text x="85" y="145" text-anchor="middle">GBF</text><text x="85" y="172" text-anchor="middle">(50 Ω)</text>
+<rect x="230" y="48" width="120" height="44" rx="8" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text id="wR" x="290" y="77" text-anchor="middle"></text><path class="wire" d="M400 70a13 16 0 0 1 26 0a13 16 0 0 1 26 0a13 16 0 0 1 26 0a13 16 0 0 1 26 0"/><text id="wL" x="452" y="106" text-anchor="middle"></text>
+<path d="M555 138H625" stroke="var(--hot)" stroke-width="8"/><path d="M555 162H625" stroke="var(--sea)" stroke-width="8"/><text id="wC" x="545" y="157" text-anchor="end"></text>
+<path d="M190 70V18H700" fill="none" stroke="#c08a00" stroke-width="5" stroke-dasharray="10 7"/><path d="M590 100H700" fill="none" stroke="var(--sea)" stroke-width="5" stroke-dasharray="10 7"/><text x="710" y="25">CH1</text><text x="710" y="107">CH2</text><path class="wire" d="M370 240V258M348 258H392M356 267H384M364 276H376"/><text x="406" y="272">ground (black leads)</text></svg>
+<div class="gear" style="margin-top:20px"><div class="box"><h3>Decade box</h3><div class="lcd" id="lcdR"></div><div class="dec" id="dec"></div>
+<h3>Signal generator</h3><div class="lcd" id="lcdF"></div><div class="row" id="wave"><button type="button" data-w="square">Square</button><button type="button" data-w="sine">Sine</button><button type="button" data-w="tri">Triangle</button></div><p id="wn" style="font-size:16px"></p><label for="bf">Frequency</label><input id="bf" type="range" min="1.3" max="4.302" step="any" value="1.69897"><label for="bn">Exact frequency (Hz)</label><input id="bn" type="number" min="20" max="20000" value="50">
+<div class="k"><label for="bl">Coil L<select id="bl"><option value="10">10 mH</option><option value="47">47 mH</option><option value="100" selected>100 mH</option><option value="220">220 mH</option></select></label><label for="bc">Capacitor C<select id="bc"><option value="10">10 nF</option><option value="27" selected>27 nF</option><option value="47">47 nF</option><option value="100">100 nF</option></select></label></div>
+<label for="brl" style="margin-top:12px">Coil wire resistance (Ω, example value)</label><input id="brl" type="number" min="0" max="500" value="60"></div>
+<div class="box"><h3>Oscilloscope</h3><svg id="scr" viewBox="0 0 500 400" role="img" aria-label="Oscilloscope screen"></svg><p id="mt" aria-live="polite"></p>
+<div class="k"><label for="td">Time / div<select id="td"></select></label><label for="vd">Volts / div<select id="vd"><option>1</option><option selected>2</option><option>5</option><option>10</option></select></label></div>
+<div class="row"><button id="auto" type="button">Auto set</button><button id="zoom" type="button" aria-pressed="false">Zoom near 5 V</button><button id="mark" type="button" aria-pressed="true">Show period</button><button id="meas" type="button" aria-pressed="false">Show measurements</button></div></div></div>
+<p>On real equipment the yellow line dips a little at each kick, because of the generator’s own 50 Ω.</p></section>
+
+<style>.lad{display:flex;align-items:end;gap:10px;height:230px}.lad div{flex:1;display:flex;flex-direction:column;justify-content:end;height:100%;text-align:center;font-weight:700}.lad i{display:block;background:var(--hot);border-radius:8px 8px 0 0;min-height:2px}</style>
+<section class="band soft" id="damp"><h2>Every bounce shrinks by the same factor</h2>
+<p>Measure how far each peak rises above the final 5 V. Each one is the same fraction of the one before. That pattern is called damping, and it follows the settings on your bench.</p>
+<div class="two"><div><div class="lad" id="lad"></div><p id="ladT" style="margin-top:12px"></p></div>
+<div><h3>Two things to measure</h3><p><b>Pseudo-period T:</b> the time from one peak to the next. For accuracy, measure several and divide.</p><p><b>Logarithmic decrement δ:</b> how fast the peaks shrink. Take the first peak and a peak n bounces later, both measured from the final voltage:</p><span class="big">δ = ln(first ÷ later) ÷ n</span><p style="margin-top:10px">“ln” is a calculator key. It turns “multiply by the same factor” into “take away the same amount”.</p><span class="big">Q = ½ × √(1 + (2π ÷ δ)²)</span><p style="margin-top:10px">So counting how bounces shrink gives you Q without knowing R at all.</p></div></div></section>
+
+<style>.exp article{border-top:4px solid var(--ink);padding-top:16px}.exp ol{padding-left:1.3em;margin:0 0 12px;max-width:66ch}.ans{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ans label{flex:0 1 240px}.ans output{font-weight:700;flex:1 1 220px;min-height:1.5em}</style>
+<section class="band" id="lab"><h2>Experiments with the GBF and the oscilloscope</h2>
+<p>Do these on the virtual bench, or on real equipment with L = 100 mH and C = 27 nF. Your own coil has its own wire resistance, so measure it with an ohmmeter first.</p>
+<div class="two exp" id="exps"></div>
+<h3 style="margin-top:34px">Your results: how high is the first overshoot?</h3><p>The hollow circle is your bench right now. Record points for box values between 0 and 6000 Ω, then reveal the theory.</p>
+<div class="row"><button id="rec" class="main" type="button">Record this point</button><button id="undo" type="button">Undo</button><button id="clr" type="button">Clear</button><button id="theo" type="button" aria-pressed="false">Reveal theory</button></div>
+<svg id="gO" viewBox="0 0 900 340" role="img" aria-label="First overshoot against total resistance"></svg><p id="rs" aria-live="polite" style="margin-top:12px"></p></section>
+
+<style>.q{background:var(--card);border-radius:18px;padding:18px}.q details{margin-top:10px}summary{cursor:pointer;font-weight:700;min-height:44px;padding-top:8px}#score{margin-bottom:18px}</style>
+
+<section class="band soft" id="reso"><h2>Going further: push at the right rhythm</h2>
+<p>Push a swing at its own rhythm and it goes high. Push faster or slower and little happens. Now the generator sends a sine wave instead of a square one. Find the frequency that makes the capacitor voltage largest. This is resonance.</p>
+<div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))"><div class="panel"><svg id="rw" viewBox="0 0 600 320" role="img" aria-label="Generator and capacitor sine waves in slow motion"></svg></div><div><label for="rf">Frequency <output id="rfO"></output></label><input id="rf" type="range" min="500" max="8000" step="10" value="1500"><label for="rr">Total resistance <output id="rrO"></output></label><input id="rr" type="range" min="200" max="4000" step="10" value="400"><p id="rt" style="font-weight:700"></p></div><div class="panel"><svg id="rc" viewBox="0 0 600 320" role="img" aria-label="Voltage gain against frequency"></svg></div><div class="panel"><svg id="rp" viewBox="0 0 600 320" role="img" aria-label="Phase shift against frequency"></svg></div><div style="grid-column:1/-1"><div class="ans"><label for="ra">Resonance frequency in Hz<input id="ra" type="number" step="any" inputmode="decimal"></label><button id="rk" type="button">Check</button><output id="ro" aria-live="polite"></output></div><p style="margin-top:14px">Low resistance gives a tall, narrow peak: good for picking one radio station. High resistance flattens it. With a high Q the capacitor voltage is much larger than the generator’s, about Q times.</p></div></div></section>
+<section class="band sun" id="solve"><h2>Solve the RLC circuit</h2><p>Write what you know, convert the units (100 mH = 0.1 H, 27 nF = 0.000 000 027 F), then use the formula.</p><b class="big" id="score" aria-live="polite"></b><div class="row" style="margin-bottom:18px"><button id="reset" type="button">Clear all my answers</button><span>Answers stay in this browser.</span></div><div class="two" id="qs"></div></section>
+
+<style>.fu{display:flex;gap:6px}.fu select{width:auto;flex:none}.cin{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-block:16px!important}.st{display:grid;gap:10px;margin:0;padding:0;list-style:none}.st li{background:var(--card,var(--bg));border-radius:14px;padding:12px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:4px 20px;align-items:center}.st b.big{font-size:24px;overflow-wrap:anywhere}.st span{overflow-wrap:anywhere}.deep details{background:var(--card,var(--bg));border-radius:14px;padding:6px 16px;margin-bottom:10px}.deep summary{font-weight:700;min-height:44px;padding-block:10px}.num{width:100%;border-collapse:collapse}.num th,.num td{text-align:left;border-bottom:1px solid var(--line)}.num{font-variant-numeric:tabular-nums;font-size:15px}.num td,.num th{padding:5px 6px}.fix{gap:20px 32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.fix h3{font-size:19px;margin-bottom:4px}textarea{width:100%;min-height:420px;font:15px/1.5 ui-monospace,Consolas,monospace;color:inherit;background:var(--card,var(--bg));border:2px solid var(--line);border-radius:12px;padding:14px}input[type=text]{height:44px;border:2px solid var(--line);border-radius:10px;background:var(--card,var(--bg));padding:4px 10px;width:100%}</style>
+<section class="band soft" id="calc"><h2>Solve any circuit, line by line</h2><p>Type the values of your own circuit. Each line shows the formula, then the result, then what it means. It starts with the TP11 circuit on the virtual bench.</p><div class="cin"><div><label for="kL">Coil L</label><span class="fu"><input id="kL" type="number" step="any" min="0" value="100"><select id="kLu" aria-label="Unit for Coil L"><option value="1e-06">µH</option><option value="0.001" selected>mH</option><option value="1">H</option></select></span></div><div><label for="kC">Capacitor C</label><span class="fu"><input id="kC" type="number" step="any" min="0" value="27"><select id="kCu" aria-label="Unit for Capacitor C"><option value="1e-12">pF</option><option value="1e-09" selected>nF</option><option value="1e-06">µF</option></select></span></div><div><label for="kR">Box or resistor (Ω)</label><span class="fu"><input id="kR" type="number" step="any" min="0" value="100"></span></div><div><label for="kg">Generator (Ω)</label><span class="fu"><input id="kg" type="number" step="any" min="0" value="50"></span></div><div><label for="kr">Coil wire (Ω)</label><span class="fu"><input id="kr" type="number" step="any" min="0" value="60"></span></div></div><ol class="st" id="cst" aria-live="polite"></ol></section>
+
+<style>.tf{display:grid;gap:12px}.tf>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 20px;align-items:center;border-top:2px solid var(--line);padding-top:12px}.tf p{margin:0}.tf output{font-weight:700;grid-column:1/-1}</style>
+<section class="band" id="recap"><h2>What to remember</h2><div class="parts"><div><span class="big">Q = √(L ÷ C) ÷ R<sub>tot</sub></span><p>Above ½ it bounces, below ½ it creeps.</p></div><div><span class="big">R<sub>critical</sub> = 2√(L ÷ C)</span><p>The total resistance where overshoot disappears.</p></div><div><span class="big">δ = ln(first ÷ later) ÷ n</span><p>How fast the peaks shrink. It gives you Q.</p></div><div><span class="big">f₀ = 1 ÷ (2π√(LC))</span><p>The circuit’s natural rhythm. Bigger L or C means slower.</p></div></div><h3>Quick check: true or false?</h3><div class="tf" id="tf"></div></section>
+
+<section class="band sun" id="deep"><h2>Go deeper</h2><div class="two"><div class="deep"><h3>Questions curious people ask</h3><details><summary>Why does a coil resist change?</summary><p>A current makes a magnetic field around the coil. When the current changes, the field changes too, and a changing field creates a voltage in the wire that fights the change. The faster the change, the stronger the push back.</p></details><details><summary>Why can the voltage reach almost 10 V from a 5 V generator?</summary><p>When the capacitor passes 5 V, the coil still holds energy and has to give it away. With no resistance, the overshoot would be as big as the jump itself: 5 V more, so 10 V. No energy is created. The generator supplies it all.</p></details><details><summary>Why do bigger L or C make it slower?</summary><p>A bigger coil is like a heavier block: harder to speed up and to stop. A bigger capacitor is like a softer spring: it takes more charge to push back. Both slow the rhythm.</p></details><details><summary>What does Q really count?</summary><p>For a circuit that bounces a lot, Q is about 2π × the energy stored ÷ the energy lost in one period. As a quick estimate, you can see roughly Q bounces before they become very small.</p></details><details><summary>Why measure three periods instead of one?</summary><p>Your reading error is the same, but it is shared between three periods. Dividing by 3 also divides the uncertainty by 3.</p></details><details><summary>What is the equation?</summary><p>The voltages around the loop add up to the generator’s: coil + resistor + capacitor = E. Written with the capacitor voltage u: L × C × (acceleration of u) + R × C × (speed of u) + u = E. A block on a spring in a liquid follows the same equation.</p></details></div>
+<div><h3>Do the computer’s job</h3><p>A computer draws the bounce by taking small steps, here with Rtot = 210 Ω. In each step, the coil gets 5 − R × i − u. That push changes the current, and the current changes u.</p><label for="es">Step size<select id="es"><option value="10">10 µs, precise</option><option value="20" selected>20 µs</option><option value="40">40 µs, rough</option></select></label><div class="panel" style="margin-top:14px"><svg id="eg" viewBox="0 0 600 300" role="img" aria-label="Hand calculation compared with the exact curve"></svg><table class="num"><thead><tr><th>Time (µs)</th><th>u (V)</th><th>Coil (V)</th><th>i (mA)</th></tr></thead><tbody id="et"></tbody></table></div></div></div></section>
+
+<style>#sheet ol{padding-left:1.3em;max-width:66ch}#sheet li{margin-bottom:6px}.warn{border:3px solid var(--hot);border-radius:16px;padding:14px 18px}.f{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;align-items:end;font-size:15px}.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px;margin-top:24px!important}.res div{background:var(--card);border-radius:16px;padding:16px}.res p{margin:6px 0 0}</style>
+<section class="band" id="sheet"><h2>Do it for real, then check your results</h2>
+<div class="two"><div><h3>Steps</h3><ol><li>With everything disconnected, measure the coil’s resistance with an ohmmeter.</li><li>Wire GBF, decade box, coil and capacitor in one loop. All black leads go to the same ground point.</li><li>Ask your teacher to check, then set a square wave from 0 to 5 V at 50 Hz.</li><li>Raise the resistance until the last overshoot disappears. Note the box value.</li><li>Set the box to 100 Ω. Measure T, the first peak, and the peak three bounces later.</li></ol></div>
+<div><p class="warn"><b>Safety.</b> Use only the signal generator’s low voltage, never a wall socket. Switch off before you change the wiring or use the ohmmeter. Do not try the coil with a battery: breaking the current in a coil makes a sharp voltage spike.</p><p><b>What is a z-score?</b> It compares the gap between two values with how unsure you are of them. Up to 2, the values agree. Above 2, look for a mistake or a missing effect.</p></div></div>
+<h3 style="margin-top:20px">Your lab sheet</h3><p>Example numbers are filled in. Replace them with yours.</p><div class="f" id="fs"></div><div class="res" id="out" aria-live="polite"></div></section>
+
+<section class="band soft" id="kit"><h2>Read the real parts</h2><p>Components are too small for full labels, so they use codes. Try the ones on your table.</p>
+<div class="two"><div class="panel"><h3>Resistor colour bands</h3><svg id="rsv" viewBox="0 0 400 110" role="img" aria-label="Resistor with the chosen colour bands"></svg><div class="k" style="grid-template-columns:repeat(3,1fr)"><label for="b1">Band 1<select id="b1"><option value="0">black</option><option value="1" selected>brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label><label for="b2">Band 2<select id="b2"><option value="0" selected>black</option><option value="1">brown</option><option value="2">red</option><option value="3">orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label><label for="b3">Band 3<select id="b3"><option value="0">black</option><option value="1">brown</option><option value="2">red</option><option value="3" selected>orange</option><option value="4">yellow</option><option value="5">green</option><option value="6">blue</option><option value="7">violet</option><option value="8">grey</option><option value="9">white</option></select></label></div><b class="big" id="rsO" style="margin-top:14px"></b><p>Bands 1 and 2 are digits. Band 3 is how many zeros to add. A gold fourth band means the real value is within 5%.</p></div>
+<div class="panel"><h3>Capacitor number code</h3><svg viewBox="0 0 400 110" aria-hidden="true"><path class="wire" d="M185 80V108M215 80V108"/><ellipse cx="200" cy="48" rx="66" ry="42" fill="var(--sun)" stroke="var(--ink)" stroke-width="5"/><text id="ccT" x="200" y="57" text-anchor="middle" style="font-size:28px"></text></svg><label for="cc">Three digits printed on it<input id="cc" type="number" min="100" max="999" value="273"></label><b class="big" id="ccO" style="margin-top:14px"></b><p>Two digits, then the number of zeros, in picofarads (pF). 1000 pF = 1 nF and 1000 nF = 1 µF. Codes ending in 8 or 9 are special and rare.</p></div></div>
+<h2 style="margin-top:36px">It does not work. What now?</h2><div class="uses fix"><div><h3>No bounces at all</h3><p>The total resistance is too high. Check the decade box, and that no digit is left on ×1000.</p></div><div><h3>The bounces never settle</h3><p>The square wave is too fast. Go down to 50 Hz so each half-wave is long enough.</p></div><div><h3>You see only a square wave</h3><p>The time scale is too long. The bounce lasts about 1 ms, so use 100 or 200 µs per square.</p></div><div><h3>The signal goes below 0 V</h3><p>That is normal after the fall from 5 V to 0 V. If the square wave itself is negative, adjust the generator’s offset.</p></div><div><h3>The period is far from 327 µs</h3><p>Read the capacitor code again: 273 is 27 nF. A 2.7 nF or 270 nF capacitor changes T by about three times.</p></div><div><h3>Fewer bounces than expected</h3><p>You may have forgotten the coil’s own resistance and the generator’s 50 Ω. Real coils also lose a little extra energy in their core.</p></div><div><h3>The picture keeps sliding</h3><p>Set the trigger to CH1, rising edge, with the level at about 2.5 V.</p></div><div><h3>The ohmmeter reading makes no sense</h3><p>Take the part out of the circuit and switch everything off. Other parts change the reading.</p></div></div></section>
+
+<section class="band" id="report"><h2>Write your lab report</h2><p>This gathers your numbers from this page into a plan for your report. The dotted parts are yours to write: that is where you show you understood.</p>
+<div class="cin"><label for="rn">Your names<input id="rn" type="text" autocomplete="off"></label></div><div class="row"><button id="rb" class="main" type="button">Build my report</button><button id="cp" type="button">Copy the text</button><span id="cpO" aria-live="polite"></span></div><textarea id="rx" aria-label="Report text, you can edit it"></textarea></section>
+
+<style>.plan{display:grid;gap:6px}.plan div{display:flex;gap:14px;align-items:center}.plan i{font-style:normal;font-weight:700;background:var(--sun);border-radius:8px;padding:8px 10px;white-space:nowrap}</style>
+<section class="band soft"><h2>Running it in 90 minutes</h2><div class="plan" id="plan"></div><p style="margin-top:16px">The resonance section is a bonus for fast teams or a second session.</p></section>
+
+<script>
+{
+const $=i=>document.getElementById(i),all=s=>[...document.querySelectorAll(s)],TAU=2*Math.PI,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sig=(x,n=3)=>String(+x.toPrecision(n)),fT=s=>s>=1e-3?sig(s*1e3)+' ms':sig(s*1e6)+' µs',press=(b,v)=>b.setAttribute('aria-pressed',v);
+const path=(n,fn)=>{let d='';for(let i=0;i<=n;i++){const p=fn(i/n);d+=(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)}return d};
+/* exact solution of y'' + 2a y' + w0² y = 0; returns [y, y'] after time t */
+function evolve(y,s,a,w0,t){
+  const d=w0*w0-a*a;let c,k;
+  if(Math.abs(d)<1e-6*w0*w0){const e=Math.exp(-a*t);c=e;k=e*t}
+  else if(d>0){const w=Math.sqrt(d),e=Math.exp(-a*t);c=e*Math.cos(w*t);k=e*Math.sin(w*t)/w}
+  else{const w=Math.sqrt(-d),p=Math.exp((w-a)*t),q=Math.exp(-(w+a)*t);c=(p+q)/2;k=(p-q)/2/w}
+  return[y*c+(s+a*y)*k,s*c-(w0*w0*y+a*s)*k];
+}
+
+/* slow-motion circuit */
+const HL=.1,HC=27e-9,HW=1/Math.sqrt(HL*HC),SLOW=6000;let u=0,du=0,on=true,clock=0,hist=[],pos=0;
+$('dots').innerHTML='<circle r="8"/>'.repeat(18);
+all('.sw').forEach(b=>b.onclick=()=>{on=!on;all('.sw').forEach(x=>x.textContent=on?'Switch to 0 V':'Switch to 5 V')});
+all('[data-r]').forEach(b=>b.onclick=()=>{$('hr').value=Math.log10(b.dataset.r);all('.sw')[0].click()});
+function hero(dt){
+  const R=10**$('hr').value,g=on?5:0,a=R/2/HL,Q=HW*HL/R;[u,du]=evolve(u-g,du,a,HW,dt/SLOW);u+=g;clock+=dt;
+  const i=HC*du,ir=i/2.6e-3;
+  $('hrO').textContent=Math.round(R)+' Ω, Q = '+sig(Q,2);$('hv').textContent=u.toFixed(1).replace('-0.0','0.0')+' V';
+  $('hs').textContent=Math.abs(u-g)<.03&&Math.abs(ir)<.01?'Settled':Q>.51?'Bouncing':Q>.49?'Critical':'Creeping';
+  $('sw').style.transform=on?'':'rotate(-45deg)';$('glow').style.opacity=Math.min(.75,Math.abs(ir)*.9);
+  const p=on?$('pc'):$('pd'),L=p.getTotalLength();pos=((pos+ir*230*dt)%L+L)%L;
+  [...$('dots').children].forEach((c,k)=>{const q=p.getPointAtLength((pos+k*L/18)%L),gap=q.x>535&&q.y>160&&q.y<202||q.x<75&&q.y>142&&q.y<186;c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.style.opacity=gap||calm?0:1});
+  const n=Math.min(5,Math.round(Math.abs(u)/2)),up=u>=0?'+':'−',lo=u>=0?'−':'+';$('chg').innerHTML=Array.from({length:n},(_,k)=>`<text x="${501+k*16}" y="157">${up}</text><text x="${501+k*16}" y="218">${lo}</text>`).join('');
+  const w=50+g*20,b=225+u*20,n2=9,len=b-w-12;$('wall').setAttribute('d',`M${w} 100V170`);$('blk').setAttribute('x',b);$('blkT').setAttribute('x',b+35);$('rest').setAttribute('d',`M${260+g*20} 36V170`);$('restT').setAttribute('x',Math.max(75,260+g*20));
+  $('spr').setAttribute('d',`M${w} 136`+Array.from({length:n2},(_,k)=>`L${w+6+len*(k+.5)/n2} ${136+(k%2?14:-14)}`).join('')+`L${b} 136`);$('liq').style.opacity=.06+.5*($('hr').value-2)/2.08;
+  $('eC').style.width=Math.min(100,u*u)+'%';$('eL').style.width=Math.min(100,HL*i*i/HC)+'%';
+  const win=16;if(!hist.length||clock-hist.at(-1)[0]>.03)hist.push([clock,u]);while(hist[0][0]<clock-win)hist.shift();
+  const X=s=>570-(clock-s)/win*500,Y=q=>200-q*17;
+  $('hist').innerHTML=[-5,0,5,10].map(q=>`<path d="M70 ${Y(q)}H570" stroke="var(--line)" opacity=".6" ${q==5?'stroke-width="2" stroke-dasharray="8 6"':''}/><text x="60" y="${Y(q)+7}" text-anchor="end">${q} V</text>`).join('')+`<path d="M${hist.map(h=>X(h[0]).toFixed(1)+' '+Y(h[1]).toFixed(1)).join('L')}L570 ${Y(u)}" fill="none" stroke="var(--hot)" stroke-width="5" stroke-linejoin="round"/><circle cx="570" cy="${Y(u)}" r="9" fill="var(--hot)"/><text x="570" y="312" text-anchor="end">now</text>`;
+}
+$('reg').innerHTML=[[600,'Pseudo-periodic','Q above ½. The voltage overshoots and bounces before it settles.'],[3849,'Critical','Q = ½. The fastest way to arrive without any overshoot.'],[12000,'Aperiodic','Q below ½. Too much resistance: it creeps slowly to the end.']].map(([R,t,d])=>`<div class="panel"><svg viewBox="0 0 300 170" role="img" aria-label="${t} response"><path d="M10 70H290" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 6"/><path d="${path(200,q=>[10+q*280,150-80*(1+evolve(-1,0,R/2/HL,HW,q*1.6e-3)[0])])}" fill="none" stroke="var(--hot)" stroke-width="6" stroke-linecap="round"/></svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+/* bench */
+const S={R:100,w:'square',mark:true,meas:false,theo:false,zoom:false,pts:[]},TD=[10,20,50,100,200,500,1000,2000,5000,10000];
+$('td').innerHTML=TD.map(t=>`<option value="${t}">${t<1000?t+' µs':t/1000+' ms'}</option>`).join('');$('td').value=200;
+$('dec').innerHTML=[1000,100,10,1].map(k=>`<div><button type="button" data-d="${k}" aria-label="Add ${k} ohms">+</button><b id="d${k}"></b><button type="button" data-d="-${k}" aria-label="Remove ${k} ohms">−</button><small>×${k}</small></div>`).join('');
+all('[data-d]').forEach(b=>b.onclick=()=>{const n=S.R+ +b.dataset.d;if(n>=0&&n<=9999)S.R=n;bench()});
+function B(){
+  const L=$('bl').value/1e3,C=$('bc').value*1e-9,rl=Math.max(0,+$('brl').value||0),Rt=S.R+50+rl,w0=1/Math.sqrt(L*C),a=Rt/2/L,Q=w0*L/Rt,f=10**$('bf').value,H=.5/f;
+  /* periodic steady state: half a period later the response is mirrored, which gives a 2x2 linear system */
+  const k=5/H,K=k*2*a/w0/w0,F=S.w=='tri'?(p,q)=>{const[e,z]=evolve(p+K,q-k,a,w0,H);return[K-e,-(z+k)]}:(p,q)=>{const[e,z]=evolve(p,q,a,w0,H);return[-(5+e),-z]};
+  const c=F(0,0),A=F(1,0),D=F(0,w0),m1=1-A[0]+c[0],m2=-(D[0]-c[0])/w0,m3=-(A[1]-c[1]),m4=1-(D[1]-c[1])/w0,det=m1*m4-m2*m3,y=(c[0]*m4-m2*c[1])/det,s=(m1*c[1]-m3*c[0])/det;
+  const x=TAU*f/w0,g=1/Math.hypot(1-x*x,x/Q),phi=Math.atan2(x/Q,1-x*x);
+  const osc=Q>.5001,T=osc?TAU/(w0*Math.sqrt(1-1/(4*Q*Q))):0,del=osc?a*T:0,slow=Q>=.5?a:a-Math.sqrt(a*a-w0*w0);
+  return{K,k,g,phi,gap:phi/TAU/f,L,C,rl,Rt,w0,a,Q,f,H,y,s,osc,T,del,calm:Math.exp(-slow*H)<.03,Rc:2*Math.sqrt(L/C),over:osc?100*Math.exp(-del/2):0};
+}
+/* time 0 = rising edge; y,s = steady state just after it, measured from 5 V */
+const wave=(t,b)=>{if(S.w=='sine')return 2.5+2.5*b.g*Math.sin(TAU*b.f*t-b.phi);const m=Math.floor(t/b.H),r=t-m*b.H;if(S.w=='tri'){const q=evolve(b.y+b.K,b.s-b.k,b.a,b.w0,r)[0]+b.k*r-b.K;return m%2?5-q:q}const q=evolve(b.y,b.s,b.a,b.w0,r)[0];return m%2?-q:5+q};
+const src=(t,b)=>{if(S.w=='sine')return 2.5+2.5*Math.sin(TAU*b.f*t);const m=Math.floor(t/b.H),r=t-m*b.H;return S.w=='tri'?(m%2?5-b.k*r:b.k*r):m%2?0:5};
+const span=b=>{const v=Array.from({length:500},(_,i)=>wave(i/500*2*b.H,b));return[Math.min(...v),Math.max(...v)]};
+const auto=()=>{const b=B(),need=S.w!='square'?4*b.H*.93:!b.calm?3*b.H:b.osc&&b.del<3?Math.min(4.5*b.T,b.H*.95):Math.min(b.H*.95,Math.max(6/b.w0,3*b.Rt*b.C));$('td').value=TD.find(t=>t*9e-6>=need)||10000;const[lo,hi]=span(b);$('vd').value=[1,2,5,10].find(k=>lo>-.95*k?hi<6.9*k:Math.max(-lo,hi)<3.9*k)||10;if(S.w=='square'&&b.calm&&b.osc)$('vd').value=2;S.zoom=false};
+function bench(){
+  const b=B(),td=$('td').value*1e-6,vd=S.zoom?.05:+$('vd').value,low=Math.min(...Array.from({length:400},(_,i)=>wave((i/40-1)*td,b)))<-.95*vd,base=S.zoom||low?200:350,ref=S.zoom?5:0;
+  $('lcdR').textContent=S.R+' Ω';$('lcdF').textContent=b.f>=1000?sig(b.f/1000,4)+' kHz':sig(b.f,4)+' Hz';if(document.activeElement!=$('bn'))$('bn').value=Math.round(b.f);all('#wave button').forEach(x=>press(x,x.dataset.w==S.w));$('wn').textContent={square:'A sudden jump. Best for seeing the bounces.',sine:'One pure frequency. The output keeps the same shape; only its size and its delay change.',tri:'A steady ramp. The output follows it, with ripples after each corner.'}[S.w];$('zoom').disabled=S.w!='square';$('mark').textContent=S.w=='sine'?'Show time gap':'Show period';$('mark').disabled=S.w=='tri';[1000,100,10,1].forEach(k=>$('d'+k).textContent=Math.floor(S.R/k)%10);
+  $('wR').textContent=S.R+' Ω';$('wL').textContent=$('bl').value+' mH';$('wC').textContent=$('bc').value+' nF';['mark','meas','zoom','theo'].forEach(k=>press($(k),S[k]));
+  const X=t=>50+t/td*50,Y=q=>Math.max(-9,Math.min(409,base-(q-ref)/vd*50)),ev=q=>(q*10-1)*td;
+  let s='';for(let i=1;i<10;i++)s+=`<path d="M${i*50} 0V400" stroke="#5f8f84" opacity="${i==1?1:.45}"/>`;for(let i=1;i<8;i++)s+=`<path d="M0 ${i*50}H500" stroke="#5f8f84" opacity="${i*50==base?1:.45}"/>`;
+  const ok=S.w=='square'&&b.osc&&b.calm&&b.del<6;
+  if(S.mark&&ok&&!S.zoom)s+=`<rect x="${X(b.T/2)}" y="0" width="${b.T/td*50}" height="400" fill="#ff7d9b" opacity=".28"/><text x="${X(b.T)}" y="385" text-anchor="middle" style="fill:#ffb3c4">T</text>`;
+  if(S.mark&&S.w=='sine'){const x=X(b.gap),y0=Y(2.5);s+=`<rect x="50" y="${y0-45}" width="${Math.max(2,x-50)}" height="90" fill="#ff7d9b" opacity=".45"/><text x="${x+6}" y="${y0+42}" style="fill:#ffb3c4">Δt</text>`}
+  s+=`<path d="${path(1000,q=>[q*500,Y(src(ev(q),b))])}" fill="none" stroke="#ffd02e" stroke-width="3"/><path d="${path(1200,q=>[q*500,Y(wave(ev(q),b))])}" fill="none" stroke="#6cd4ff" stroke-width="4"/><text x="490" y="22" text-anchor="end" style="fill:#ffd02e">CH1 generator</text><text x="490" y="42" text-anchor="end" style="fill:#6cd4ff">CH2 capacitor</text>`+(S.zoom?'<text x="10" y="390" style="fill:#fff">Centre line = 5 V, 50 mV per square</text>':`<text x="10" y="${base+18}" style="fill:#fff">0 V</text>`);
+  $('scr').innerHTML=s;
+  $('meas').textContent=S.meas?'Hide measurements':'Show measurements';$('mt').textContent=S.w!='square'?(!S.meas?'Read the screen first, then press “Show measurements” to check yourself.':S.w=='sine'?`Generator amplitude 2.5 V, capacitor amplitude ${sig(2.5*b.g)} V, gain ×${sig(b.g)}, period ${fT(2*b.H)}, time gap Δt = ${fT(b.gap)}, phase shift φ = −${(b.phi*180/Math.PI).toFixed(1)}°`:`Capacitor from ${span(b)[0].toFixed(2)} V to ${span(b)[1].toFixed(2)} V, period ${fT(2*b.H)}, Rtot = ${sig(b.Rt,4)} Ω, Q = ${sig(b.Q)}`):!b.calm?'The circuit has no time to settle before the next kick. Lower the frequency.':!S.meas?'Read the screen first: count squares and multiply by the setting. Then press “Show measurements” to check yourself.':b.osc?`Rtot = ${sig(b.Rt,4)} Ω, Q = ${sig(b.Q)}, T = ${fT(b.T)}, δ = ${sig(b.del)}, first peak = ${(5+b.over/20).toFixed(2)} V, three bounces later = ${(5+5*Math.exp(-3.5*b.del)).toFixed(2)} V`:`Rtot = ${sig(b.Rt,4)} Ω, Q = ${sig(b.Q)}. No bounces, so there is no pseudo-period.`;
+  const f=Math.exp(-b.del);$('lad').innerHTML=[0,1,2,3,4,5].map(k=>{const h=b.osc?5*Math.exp(-(k+.5)*b.del):0;return `<div>${h<.01?'0':h.toFixed(2)} V<i style="height:${h/5*150}px"></i>${k+1}</div>`}).join('');
+  $('ladT').textContent=b.osc?`Peaks 1 to 6, above the final voltage. Here each peak is ${(f*100).toFixed(f<.1?1:0)}% of the one before, so δ = ${sig(b.del)}.`:'No peaks: the resistance is above the critical value. Lower the decade box to see bounces.';
+  const gx=r=>80+r/6000*780,gy=q=>290-q*2.6,ov=r=>{const q=b.Rc/2/r;return q>.5?100*Math.exp(-Math.PI/Math.sqrt(4*q*q-1)):0};
+  let g=[0,50,100].map(q=>`<path d="M80 ${gy(q)}H860" stroke="var(--line)" opacity=".5"/><text x="70" y="${gy(q)+7}" text-anchor="end">${q}%</text>`).join('')+[0,2000,4000,6000].map(r=>`<text x="${gx(r)}" y="322" text-anchor="${r==6000?'end':'middle'}">${r} Ω</text>`).join('');
+  if(S.theo)g+=`<path d="${path(200,q=>[gx(q*6000),gy(q?ov(q*6000):100)])}" fill="none" stroke="var(--sea)" stroke-width="5"/>`+(b.Rc<6000?`<path d="M${gx(b.Rc)} 20V290" stroke="var(--hot)" stroke-width="3" stroke-dasharray="7 6"/><text x="${gx(b.Rc)+(b.Rc>4500?-10:10)}" y="45" text-anchor="${b.Rc>4500?'end':'start'}" style="fill:var(--hot)">critical: ${Math.round(b.Rc)} Ω</text>`:'');
+  g+=S.pts.filter(p=>p.r<=6000).map(p=>`<circle cx="${gx(+p.r)}" cy="${gy(+p.o)}" r="8" fill="var(--hot)"/>`).join('')+(b.Rt<=6000?`<circle cx="${gx(b.Rt)}" cy="${gy(b.over)}" r="10" fill="none" stroke="var(--ink)" stroke-width="4"/>`:'');$('gO').innerHTML=g;
+  $('rs').textContent=`Total resistance across, overshoot (share of the 5 V step) upwards. ${S.pts.length} point${S.pts.length==1?'':'s'} recorded.`+(S.theo?' The overshoot becomes too small to see well before the critical value. That is why it is hard to find exactly.':'');
+}
+['brl','td','vd'].forEach(i=>$(i).oninput=()=>{if(i=='vd')S.zoom=false;bench()});
+/* follow the frequency so that the wave always fits the screen */
+const refit=()=>{auto();bench()};$('bf').oninput=refit;$('bn').oninput=e=>{const f=+e.target.value;if(f>=20&&f<=20000){$('bf').value=Math.log10(f);refit()}};$('bn').onchange=refit;
+all('#wave button').forEach(x=>x.onclick=()=>{S.w=x.dataset.w;const f=10**$('bf').value;if(S.w!='square'&&f<200)$('bf').value=S.w=='sine'?3:Math.log10(200);if(S.w=='square'&&f>200)$('bf').value=Math.log10(50);refit()});['bl','bc'].forEach(i=>$(i).oninput=()=>{S.pts=[];auto();bench()});
+['mark','meas','zoom','theo'].forEach(i=>$(i).onclick=()=>{S[i]=!S[i];bench()});$('auto').onclick=()=>{auto();bench()};
+$('rec').onclick=()=>{const b=B();S.pts=S.pts.filter(p=>p.r!=b.Rt);S.pts.push({r:b.Rt,o:b.over});bench()};$('undo').onclick=()=>{S.pts.pop();bench()};$('clr').onclick=()=>{S.pts=[];bench()};
+
+/* experiments and problems */
+const X=[
+{t:'Time the bounces',R:100,s:['Set the box to 100 Ω and the time scale to 200 µs per square.','Find the first peak and the fourth peak. Between them are three pseudo-periods.','Count the squares, multiply by 200 µs, then divide by 3.'],q:'T in µs',a:327,tol:14,no:'Three periods cover a little under 5 squares. Try 4.9 × 200 ÷ 3.',ok:'Yes, about 327 µs. That is over 3000 bounces per second.'},
+{t:'Hunt the critical resistance',R:1000,s:['Start at 1000 Ω and raise the box step by step. The overshoot shrinks.','When you can hardly see it, press “Zoom near 5 V”.','Keep going until the blue curve no longer crosses above the centre line.'],q:'Box value in Ω',a:3420,tol:470,no:'Use the zoom. The bump is still there if the blue curve goes above the centre line.',ok:'Good. Theory says 3740 Ω on the box. The last bumps are invisible, so finding a bit less is normal.'},
+{t:'Measure the damping',R:100,s:['Set the box to 100 Ω. The final voltage is 5 V.','Read the first peak, then subtract 5 V.','Read the peak three bounces later, then subtract 5 V.','Calculate δ = ln(first ÷ later) ÷ 3.'],q:'δ',a:.343,tol:.06,no:'You should have about 4.2 V and 1.5 V above the final voltage. Then ln(4.2 ÷ 1.5) ÷ 3.',ok:'Yes, about 0.34.'},
+{t:'Find Q in two ways',R:100,s:['From your δ: Q = ½ × √(1 + (2π ÷ δ)²).','From the parts: Q = √(L ÷ C) ÷ Rtot. √(L ÷ C) is 1925 Ω here.','Rtot = 100 + 50 + 60 Ω on the virtual bench.','Do the two values agree?'],q:'Q',a:9.16,tol:.9,no:'Rtot is 210 Ω. Divide 1925 by it.',ok:'Yes, about 9.2. Two different methods, one answer.'},
+{t:'Find the resonance on the bench',R:500,w:'sine',f:1000,s:['Choose a sine wave and set the box to 500 Ω.','Start at 1 kHz and raise the frequency slowly. Watch the blue wave.','It grows, reaches a maximum, then shrinks. Check the volts per square: the screen rescales.','Go back to the frequency where it is tallest.'],q:'Frequency in Hz',a:3020,tol:150,no:'Look around 3 kHz. Turn on the measurements and find the highest gain.',ok:'Yes, about 3 kHz: the same rhythm as the bounces.'},
+{t:'Phase shift at resonance',R:500,w:'sine',f:3063,s:['Choose a sine wave at 3063 Hz.','Measure Δt, the gap between the two waves crossing their middle level going up.','The period is T = 1 ÷ f, about 326 µs.','Calculate φ = 360 × Δt ÷ T.'],q:'Size of φ in degrees',a:90,tol:8,no:'Δt is about 82 µs. Try 360 × 82 ÷ 326.',ok:'Yes, 90°: the capacitor is a quarter of a period late.'}];
+const Q=[
+{t:'Critical resistance',p:'L = 100 mH and C = 27 nF. What total resistance is critical, in Ω?',a:3849,tol:40,m:'L ÷ C = 0.1 ÷ 0.000 000 027 = 3 703 704. The square root is 1925. Twice that is 3849 Ω.'},
+{t:'Set the decade box',p:'You need 3850 Ω in total. The GBF has 50 Ω and the coil 60 Ω. What do you dial, in Ω?',a:3740,tol:1,m:'All three are in series, so they add up: 3850 − 50 − 60 = 3740 Ω.'},
+{t:'Quality factor',p:'√(L ÷ C) = 1000 Ω and the total resistance is 250 Ω. What is Q?',a:4,tol:.02,m:'Q = 1000 ÷ 250 = 4. That is above ½, so the circuit bounces.'},
+{t:'Stop the bouncing',p:'√(L ÷ C) = 1000 Ω. From which total resistance, in Ω, is there no overshoot?',a:2000,tol:5,m:'The border is Q = ½, so R = 1000 ÷ ½ = 2000 Ω.'},
+{t:'Read the pseudo-period',p:'Four pseudo-periods cover 6 squares at 0.2 ms per square. What is T in ms?',a:.3,tol:.004,m:'6 × 0.2 = 1.2 ms for four periods, so T = 1.2 ÷ 4 = 0.3 ms.'},
+{t:'Logarithmic decrement',p:'The final voltage is 5 V. The first peak is 9 V, and two bounces later the peak is 7 V. What is δ?',a:.347,tol:.006,m:'Above the final voltage: 9 − 5 = 4 V and 7 − 5 = 2 V. δ = ln(4 ÷ 2) ÷ 2 = 0.693 ÷ 2 = 0.347.'}];
+const form=(id,l)=>`<label for="${id}">${l}<input id="${id}" type="number" step="any" inputmode="decimal"></label><button type="button" data-c="${id}">Check</button><output id="${id}o" aria-live="polite"></output>`;
+$('exps').innerHTML=X.map((e,i)=>`<article><h3>${e.t}</h3><ol>${e.s.map(s=>`<li>${s}</li>`).join('')}</ol><div class="row"><button type="button" class="main" data-x="${i}">Set up the bench</button></div><div class="ans">${form('x'+i,e.q)}</div></article>`).join('');
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><h3>${q.t}</h3><p>${q.p}</p><div class="ans">${form('q'+i,'Your answer')}</div><details><summary>Show the method</summary>${q.m}</details></div>`).join('');
+const done=new Set(),score=()=>$('score').textContent=`${done.size} of ${Q.length} solved`;score();
+all('[data-c]').forEach(b=>{const id=b.dataset.c,o=id[0]=='x'?X[id[1]]:Q[id[1]],go=()=>{const n=$(id).value,ok=n!==''&&Math.abs(n-o.a)<=o.tol;$(id+'o').textContent=n===''?'Type a number first.':ok?(o.ok||'Correct!'):(o.no||'Not yet. Check your units and try again.');if(id[0]=='q'){ok?done.add(id):done.delete(id);score()}};b.onclick=go;$(id).onkeydown=e=>{if(e.key=='Enter')go()}});
+all('[data-x]').forEach(b=>b.onclick=()=>{const e=X[b.dataset.x];S.R=e.R;S.w=e.w||'square';S.meas=false;$('bl').value=100;$('bc').value=27;$('brl').value=60;$('bf').value=Math.log10(e.f||50);auto();bench();$('bench').querySelector('.gear').scrollIntoView({behavior:calm?'auto':'smooth'})});
+
+/* lab sheet */
+const F=[['sL','L (mH)',100],['sLt','L tolerance (%)',5],['sC','C (nF)',27],['sCt','C tolerance (%)',5],['srl','Coil resistance (Ω)',60],['sB','Critical box value (Ω)',3600],['sBu','Uncertainty on it (Ω)',80],['sR','Box value for T (Ω)',100],['sT','T (µs)',328],['sTu','Uncertainty on T (µs)',3],['sI','Final voltage (V)',5],['s1','First peak (V)',9.2],['s2','Later peak (V)',6.5],['sn','Bounces between',3]];
+$('fs').innerHTML=F.map(([i,l,x])=>`<label for="${i}">${l}<input id="${i}" type="number" step="any" value="${x}"></label>`).join('');
+function sheet(){
+  const g=i=>+$(i).value,L=g('sL')/1e3,C=g('sC')/1e9,rel=Math.hypot(g('sLt'),g('sCt'))/100/Math.sqrt(3)/2,Rc=2*Math.sqrt(L/C),Rm=g('sB')+50+g('srl'),z=(a,ua,b,ub)=>Math.abs(a-b)/Math.hypot(ua,ub);
+  const d=Math.log((g('s1')-g('sI'))/(g('s2')-g('sI')))/g('sn'),q=.5*Math.sqrt(1+(TAU/d)**2),qe=Rc/2/(g('sR')+50+g('srl')),T=g('sT')/1e6,w=TAU/(T*Math.sqrt(1-1/(4*q*q))),uw=w*g('sTu')/g('sT'),we=1/Math.sqrt(L*C);
+  const n=(x,k=4)=>isFinite(x)?Number(x.toPrecision(k)).toLocaleString('en'):'?',v=k=>!isFinite(k)?'Fill in every box, uncertainties included.':k<=2?'The two values agree.':'The values do not agree. Check readings and units.',zz=k=>isFinite(k)?k.toFixed(1):'?';
+  const z1=z(Rm,g('sBu'),Rc,Rc*rel),z2=z(w,uw,we,we*rel);
+  $('out').innerHTML=`<div><h3>Critical resistance</h3><span class="big">z = ${zz(z1)}</span><p>Measured ${n(Rm)} ± ${n(g('sBu'),2)} Ω<br>Expected ${n(Rc)} ± ${n(Rc*rel,2)} Ω<br><b>${v(z1)}</b></p></div><div><h3>Quality factor</h3><span class="big">Q = ${n(q,3)}</span><p>From δ = ${n(d,3)}<br>Expected ${n(qe,3)} from the resistances<br><b>${isFinite(q/qe)?`Difference: ${Math.abs(q/qe-1)*100<1?'under 1':Math.round(Math.abs(q/qe-1)*100)}%`:'Peaks must be above the final voltage, first one highest.'}</b></p></div><div><h3>Natural angular frequency ω₀</h3><span class="big">z = ${zz(z2)}</span><p>Measured ${n(w)} ± ${n(uw,2)} rad/s<br>Expected ${n(we)} ± ${n(we*rel,2)} rad/s<br><b>${v(z2)}</b></p></div>`;
+}
+F.forEach(f=>$(f[0]).oninput=sheet);sheet();
+$('plan').innerHTML=[[10,'Flip the switch, compare with the spring'],[10,'Three behaviours, first four problems'],[15,'Learn the virtual bench, time the bounces'],[30,'Real circuit: critical resistance, T and peaks'],[15,'Damping, Q and the last two problems'],[10,'Lab sheet and z-scores, each team concludes']].map(([m,t])=>`<div><i style="flex:0 0 ${m*1.2+22}%">${m} min</i><span>${t}</span></div>`).join('');
+
+
+/* resonance */
+{
+const F0=HW/TAU,gain=(f,R)=>{const x=f/F0,q=HW*HL/R;return[1/Math.hypot(1-x*x,x/q),Math.atan2(x/q,1-x*x)]};let ph=0;
+const waves=()=>{const[g,p]=gain(+$('rf').value,+$('rr').value),k=125/Math.max(1,10),y=a=>160-a*k,n=1.6+$('rf').value/2500,w=(a,d)=>path(260,q=>[20+q*560,y(a*Math.sin(q*n*TAU-ph-d))]);
+  $('rw').innerHTML=`<path d="M20 160H580" stroke="var(--line)" stroke-width="2"/><path d="${w(g,p)}" fill="none" stroke="var(--sea)" stroke-width="5"/><path d="${w(1,0)}" fill="none" stroke="#c08a00" stroke-width="5"/><text x="20" y="24" style="fill:light-dark(#8a6200,#ffd02e)">Generator, 1 V</text><text x="580" y="24" text-anchor="end" style="fill:var(--sea)">Capacitor, ${sig(g)} V</text>`};
+const draw=()=>{const f=+$('rf').value,R=+$('rr').value,[g,p]=gain(f,R),X=v=>60+(v-500)/7500*510,Y=v=>275-v*24;
+  $('rfO').textContent=f+' Hz';$('rrO').textContent=R+' Ω, Q = '+sig(HW*HL/R,2);$('rt').textContent=`The capacitor voltage is ${sig(g)} times the generator’s, and it is ${Math.round(p*180/Math.PI)}° late.`;
+  $('rc').innerHTML=[0,5,10].map(v=>`<path d="M60 ${Y(v)}H570" stroke="var(--line)" opacity=".5"/><text x="50" y="${Y(v)+7}" text-anchor="end">×${v}</text>`).join('')+[2000,4000,6000,8000].map((v,i)=>`<text x="${X(v)}" y="306" text-anchor="${i==3?'end':'middle'}">${v/1000} kHz</text>`).join('')+`<path d="${path(300,q=>{const v=500+q*7500;return[X(v),Y(gain(v,R)[0])]})}" fill="none" stroke="var(--hot)" stroke-width="5"/><circle cx="${X(f)}" cy="${Y(g)}" r="11" fill="var(--ink)"/><text x="570" y="24" text-anchor="end">Gain</text>`;
+  const Z=a=>45+a/180*230;$('rp').innerHTML=[0,90,180].map(a=>`<path d="M75 ${Z(a)}H570" stroke="var(--line)" opacity=".5"/><text x="66" y="${Z(a)+7}" text-anchor="end">−${a}°</text>`.replace('−0','0')).join('')+[2000,4000,6000,8000].map((v,i)=>`<text x="${X(v)}" y="306" text-anchor="${i==3?'end':'middle'}">${v/1000} kHz</text>`).join('')+`<path d="${path(300,q=>{const v=600+q*7400;return[X(v),Z(gain(v,R)[1]*180/Math.PI)]})}" fill="none" stroke="var(--sea)" stroke-width="5"/><circle cx="${X(Math.max(600,f))}" cy="${Z(p*180/Math.PI)}" r="11" fill="var(--ink)"/><text x="570" y="24" text-anchor="end">Phase shift</text>`;waves()};
+$('rf').oninput=$('rr').oninput=draw;draw();
+$('rk').onclick=()=>{const v=$('ra').value;$('ro').textContent=v===''?'Type a number first.':Math.abs(v-F0)<=90?'Yes. f₀ = 1 ÷ (2π√(LC)) = 3063 Hz, the same rhythm as the bounces.':'Not yet. Lower the resistance and look for the top of the peak.'};
+let seen=false,last=0;const io=new IntersectionObserver(e=>seen=e.at(-1).isIntersecting);io.observe($('rw'));
+if(!calm)requestAnimationFrame(function lp(n){const dt=Math.min(.05,(n-last)/1000);last=n;if(seen){ph=(ph+dt*3)%TAU;waves()}requestAnimationFrame(lp)});
+}
+
+/* step by step, true or false, saved answers */
+{
+const M=[[0, "Start", "The switch closes", "The capacitor is empty and no current flows yet. The coil holds the current back, so it can only grow little by little."], [0.2, "Quarter", "The voltage reaches 5 V", "You might expect everything to stop here. But the current is close to its highest, and the coil will not let it stop suddenly. It keeps pushing charge into the capacitor."], [0.4, "First peak", "The highest voltage", "The coil has given all its energy to the capacitor, so the current is zero. The capacitor is now above 5 V and starts to push charge back."], [0.6, "Way back", "The current is reversed", "The voltage passes 5 V again, going down. Charge flows the other way, and once more the coil keeps it going too far."], [0.8, "One period", "The lowest point", "The voltage is below 5 V, but not as low as at the start: the resistor has turned some energy into heat. Then the cycle repeats, smaller each time."]],TF=[["The capacitor voltage can go higher than the 5 V of the generator.", 1, "With little damping it can reach almost 10 V."], ["At the top of the first peak, the current is at its highest.", 0, "It is zero there. It is about to change direction."], ["More resistance means more bounces.", 0, "Resistance damps the circuit. Above the critical value there are none."], ["The critical case has a quality factor of ½.", 1, "It is the border between bouncing and creeping."], ["A z-score of 0.8 means your measurement disagrees with theory.", 0, "Up to 2, the values agree."]];
+const RR=600,PT=TAU/(HW*Math.sqrt(1-(RR/2/HL/HW)**2)),ev=t=>evolve(-5,0,RR/2/HL,HW,t*1.25*PT),cu=t=>5+ev(t)[0],ci=t=>ev(t)[1]/HW*.9,Yu=v=>200-v*17;
+$('stb').innerHTML=M.map((m,i)=>`<button type="button" data-s="${i}">${m[1]}</button>`).join('');
+const X=t=>50+t*520;
+function step(){const t=+$('stp').value;let k=0;M.forEach((m,i)=>{if(t>=m[0]-.012)k=i});
+  all('[data-s]').forEach((b,i)=>press(b,i==k));$('stt').textContent=M[k][2];$('std').textContent=M[k][3];
+  $('stg').innerHTML=`<path d="M50 ${Yu(5)}H570" stroke="var(--line)" stroke-width="2" stroke-dasharray="8 6"/><path d="M50 ${Yu(0)}H570" stroke="var(--line)" stroke-width="2"/><path d="${path(160,q=>[X(q),Yu(cu(q))])}" fill="none" stroke="var(--hot)" stroke-width="6"/><path d="${path(160,q=>[X(q),Yu(ci(q))])}" fill="none" stroke="var(--sea)" stroke-width="5" stroke-dasharray="12 7"/><path d="M${X(t)} 40V285" stroke="var(--ink)" stroke-width="3"/><circle cx="${X(t)}" cy="${Yu(cu(t))}" r="10" fill="var(--hot)"/><circle cx="${X(t)}" cy="${Yu(ci(t))}" r="10" fill="var(--sea)"/><text x="50" y="25" style="fill:var(--hot)">Capacitor voltage</text><text x="570" y="25" text-anchor="end" style="fill:var(--sea)">Current (dashed)</text><text x="570" y="310" text-anchor="end">time →</text><text x="42" y="${Yu(0)+7}" text-anchor="end">0</text>`}
+$('stp').oninput=step;all('[data-s]').forEach(b=>b.onclick=()=>{$('stp').value=M[b.dataset.s][0];step()});step();
+$('tf').innerHTML=TF.map((q,i)=>`<div><p>${q[0]}</p><span class="row" style="margin:0"><button type="button" data-t="${i}" data-v="1">True</button><button type="button" data-t="${i}" data-v="0">False</button></span><output id="tf${i}" aria-live="polite"></output></div>`).join('');
+all('[data-t]').forEach(b=>b.onclick=()=>{const q=TF[b.dataset.t];all(`[data-t="${b.dataset.t}"]`).forEach(x=>press(x,x==b));$('tf'+b.dataset.t).textContent=(+b.dataset.v==q[1]?'Right. ':'Not quite. ')+q[2]});
+const KEY='rlc-workshop-v1',keep=()=>all('#exps input,#qs input,#tb input,#fs input');
+const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');keep().forEach(e=>{if(typeof d[e.id]=='string')e.value=d[e.id]})}catch{}all('[data-c]').forEach(b=>{if($(b.dataset.c).value!=='')b.click()});sheet()};
+load();document.addEventListener('input',()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(keep().map(e=>[e.id,e.value]))))}catch{}});
+$('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}keep().forEach(e=>e.value=e.defaultValue);all('.ans output').forEach(o=>o.textContent='');done.clear();score();sheet()};
+if(location.protocol=='file:'||location.hostname.endsWith('.github.io'))$('other').hidden=false;
+}
+
+
+/* calculator, hand calculation, component codes, report */
+{
+const sup=n=>String(n).replace(/./g,c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]||'⁻'),sci=x=>{if(!isFinite(x))return'?';if(x==0)return'0';const e=Math.floor(Math.log10(Math.abs(x)));return e>=-2&&e<5?sig(x,4):sig(x/10**e,3)+' × 10'+sup(e)};
+const tm=s=>s>=1?sig(s)+' s':s>=1e-3?sig(s*1e3)+' ms':s>=1e-6?sig(s*1e6)+' µs':sig(s*1e9)+' ns',hz=f=>f>=1e6?sig(f/1e6)+' MHz':f>=1e3?sig(f/1e3)+' kHz':sig(f)+' Hz',val=i=>+$(i).value*($(i+'u')?+$(i+'u').value:1);
+const row=(a,b,c)=>`<li><span>${a}</span><b class="big">${b}</b><span>${c}</span></li>`;
+const calc=()=>{const L=val('kL'),C=val('kC'),R=val('kR')+val('kg')+val('kr');if(!(L>0&&C>0&&R>0)){$('cst').innerHTML='<li>Type a coil, a capacitor and a resistance above zero.</li>';return}
+  const w=1/Math.sqrt(L*C),Z=Math.sqrt(L/C),q=Z/R,r=q>.5?Math.sqrt(4*q*q-1):0,d=TAU/r,T=TAU/w/Math.sqrt(1-1/4/q/q),n=Math.log(20)/d;
+  $('cst').innerHTML=row('Convert to henries and farads',`${sci(L)} H, ${sci(C)} F`,'Always do this first. Most mistakes come from units.')+row('Rtot = box + generator + coil wire','Rtot = '+sci(R)+' Ω','They are in series, so they add up.')+row('ω₀ = 1 ÷ √(L × C)','ω₀ = '+sci(w)+' rad/s','The natural angular frequency.')+row('f₀ = ω₀ ÷ 2π','f₀ = '+hz(w/TAU),'The natural rhythm, and the resonance for sine waves.')+row('Rcritical = 2 × √(L ÷ C)',sci(2*Z)+' Ω',R<2*Z?`You are ${sci(2*Z-R)} Ω below it, so the circuit bounces.`:'You are at or above it, so there is no overshoot.')+row('Q = √(L ÷ C) ÷ Rtot','Q = '+sig(q),q>.5?'Above ½: pseudo-periodic.':'½ or below: no bounces.')+(q>.5?row('T = 2π ÷ (ω₀ × √(1 − 1 ÷ 4Q²))','T = '+tm(T),'The time between two peaks.')+row('δ = 2π ÷ √(4Q² − 1)','δ = '+sig(d),`Each peak is ${sig(100*Math.exp(-d),2)}% of the one before. ${n<1?'The bounce dies out within one period.':`After about ${Math.ceil(n)} bounces it is below 5%.`}`)+row('First peak = 5 × (1 + e^(−δ ÷ 2))',sig(5+5*Math.exp(-d/2))+' V','For a jump from 0 to 5 V.'):'')};
+all('#calc input,#calc select').forEach(e=>e.oninput=calc);
+const euler=()=>{const h=+$('es').value*1e-6,R=210,P=[];let t=0,u=0,i=0;while(t<=1.0001e-3){const p=5-R*i-u;P.push([t,u,p,i]);i+=p/HL*h;u+=i/HC*h;t+=h}
+  const X=s=>50+s/1e-3*530,Y=v=>265-v*23;$('eg').innerHTML=[0,5,10].map(v=>`<path d="M50 ${Y(v)}H580" stroke="var(--line)" opacity=".5"/><text x="42" y="${Y(v)+7}" text-anchor="end">${v}</text>`).join('')+`<path d="${path(200,q=>[X(q*1e-3),Y(5+evolve(-5,0,R/2/HL,HW,q*1e-3)[0])])}" fill="none" stroke="var(--sea)" stroke-width="5"/><path d="M${P.map(p=>X(p[0])+' '+Y(p[1])).join('L')}" fill="none" stroke="var(--hot)" stroke-width="3"/>`+P.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5" fill="var(--hot)"/>`).join('')+'<text x="580" y="292" text-anchor="end">blue: exact, pink: steps</text>';
+  $('et').innerHTML=P.slice(0,12).map(p=>`<tr><td>${Math.round(p[0]*1e6)}</td><td>${p[1].toFixed(2)}</td><td>${p[2].toFixed(2)}</td><td>${(p[3]*1e3).toFixed(2)}</td></tr>`).join('')};
+$('es').oninput=euler;
+const HEX=['#111','#7a4a21','#d22','#f47b00','#f5d800','#2a9d3a','#1f5fd0','#8a3fc0','#8b8b8b','#fff'];
+const code=()=>{const[a,b,c]=['b1','b2','b3'].map(i=>+$(i).value),R=(a*10+b)*10**c;$('rsO').textContent=(a*10+b)+' × '+(10**c).toLocaleString('en')+' = '+(R>=1e6?sig(R/1e6)+' MΩ':R>=1e3?sig(R/1e3)+' kΩ':sig(R)+' Ω');
+  $('rsv').innerHTML='<path class="wire" d="M10 55H390"/><rect x="80" y="18" width="240" height="74" rx="26" fill="#e8c99b" stroke="var(--ink)" stroke-width="4"/>'+[a,b,c].map((k,i)=>`<rect x="${120+i*42}" y="20" width="22" height="70" fill="${HEX[k]}"/>`).join('')+'<rect x="272" y="20" width="16" height="70" fill="#c9a227"/>';
+  const s=$('cc').value,ok=/^[1-9]\d[0-7]$/.test(s),p=ok?+s.slice(0,2)*10**+s[2]:0;$('ccT').textContent=s.slice(0,3);$('ccO').textContent=ok?`${s.slice(0,2)} then ${s[2]} zero${s[2]==1?'':'s'} = ${p>=1e6?sig(p/1e6)+' µF':p>=1e3?sig(p/1e3)+' nF':p+' pF'}`:'Type three digits, like 153';};
+['b1','b2','b3','cc'].forEach(i=>$(i).oninput=code);
+const dots='..............................................................';
+const report=()=>{const v=i=>$(i).value||'?',d=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),P=[...S.pts].sort((a,b)=>a.r-b.r),o=[...$('out').children].map(e=>e.innerText.split('\n').filter(x=>x.trim()).join('\n  ')).join('\n\n'),same=all('#fs input').every(e=>e.value===e.defaultValue);
+return`RLC CIRCUIT: LAB REPORT
+Names: ${$('rn').value||dots.slice(0,30)}
+Date: ${d}
+${same?'\nWARNING: the lab sheet still holds the example numbers. Type your own first.\n':''}
+1. Aim
+In one sentence, what did you want to find out?
+${dots}
+
+2. Circuit
+Draw the circuit: generator, decade box, coil, capacitor, ground, CH1 and CH2.
+L = ${v('sL')} mH (±${v('sLt')}%), C = ${v('sC')} nF (±${v('sCt')}%), coil resistance ${v('srl')} Ω, generator 50 Ω.
+
+3. Measurements
+Box value where the overshoot disappears: ${v('sB')} ± ${v('sBu')} Ω
+With the box at ${v('sR')} Ω: T = ${v('sT')} ± ${v('sTu')} µs
+Final voltage ${v('sI')} V, first peak ${v('s1')} V, peak ${v('sn')} bounces later ${v('s2')} V
+${P.length?'\nOvershoot points (virtual bench)\n'+P.map(p=>`Rtot = ${sig(p.r,4)} Ω: ${sig(p.o)}%`).join('\n')+'\n':''}
+4. Results
+  ${o}
+
+5. Discussion
+Do the z-scores show agreement (2 or less)? If not, what could explain it?
+${dots}
+Why is the critical resistance hard to find exactly?
+${dots}
+
+6. Conclusion
+What does the resistance change in an RLC circuit?
+${dots}`};
+$('rb').onclick=()=>{$('rx').value=report()};$('rx').value=report();
+$('cp').onclick=async()=>{const t=$('rx');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.select();try{ok=document.execCommand('copy')}catch{}}$('cpO').textContent=ok?'Copied. Paste it into your document.':'Select the text and copy it with Ctrl+C.'};
+const redo=()=>{calc();euler();code();$('rx').value=report()};redo();document.addEventListener('restored',redo);
+}
+
+/* keep work across page updates */
+const hot=window.claude?.hot;
+try{hot?.snapshot(()=>({v:Object.fromEntries(all('input,select').map(e=>[e.id,e.value])),S,d:[...done]}))}catch{}
+const start=d=>{queueMicrotask(()=>document.dispatchEvent(new Event('restored')));if(d?.v){for(const k in d.v)if($(k))$(k).value=d.v[k];Object.assign(S,d.S);(d.d||[]).forEach(x=>done.add(x));score();sheet()}else auto();bench();
+  let last=0;hero(0);requestAnimationFrame(function loop(n){const dt=Math.min(.05,(n-(last||n))/1000);last=n;hero(dt);requestAnimationFrame(loop)})};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
