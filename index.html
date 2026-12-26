@@ -30,8 +30,10 @@ label{display:block;font-weight:700}[hidden]{display:none!important}label output
 </style></head><body>
 
 <style>#top{padding-top:28px}#top .two{align-items:center;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}nav{display:flex;gap:20px;margin-bottom:22px!important}nav a{color:inherit;font-weight:700;padding-block:10px}.wire{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#sw{transition:transform .25s}.panel{background:var(--bg);border-radius:22px;padding:16px}</style>
+<style>[hidden]{display:none!important}.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--btn);border-radius:18px;padding:6px;margin-bottom:14px!important}.tabs>*{display:block;text-align:center;border-radius:13px;padding:10px 12px;color:var(--btnt);text-decoration:none;font:600 clamp(19px,2.4vw,24px)/1.15 Fredoka,"Trebuchet MS",sans-serif}.tabs small{display:block;font:700 14px/1.3 "Nunito Sans",sans-serif;margin-top:3px}.tabs [aria-current]{background:var(--bg);color:var(--ink)}.tabs a:hover{text-decoration:underline}.next{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}.next h2{margin-bottom:.2em}.next p{margin:0}.go{display:inline-block;background:var(--btn);color:var(--btnt);border-radius:14px;padding:14px 26px;font:600 22px/1.2 Fredoka,"Trebuchet MS",sans-serif;text-decoration:none}.go:hover{text-decoration:underline}</style>
 <header id="top" class="band sun">
-<nav class="scroll" aria-label="Sections"><a href="#intro">Start here</a><a href="#steps">Step by step</a><a href="#water">Water</a><a href="#tau">Time constant</a><a href="#bench">GBF and scope</a><a href="#phase">Phase shift</a><a href="#lab">Experiments</a><a href="#calc">Calculator</a><a href="#solve">Solve it</a><a href="#hear">Hear it</a><a href="#recap">Recap</a><a href="#deep">Go deeper</a><a href="#build">Build it</a><a href="#kit">Parts and faults</a><a href="#report">Report</a><a id="other" href="rlc.html" hidden>RLC workshop</a></nav>
+<div class="tabs" id="other" role="navigation" aria-label="Choose a workshop" hidden><span aria-current="page">RC circuit<small>You are here</small></span><a href="rlc.html">RLC circuit →<small>Open the second workshop</small></a></div>
+<nav class="scroll" aria-label="Sections"><a href="#intro">Start here</a><a href="#steps">Step by step</a><a href="#water">Water</a><a href="#tau">Time constant</a><a href="#bench">GBF and scope</a><a href="#phase">Phase shift</a><a href="#lab">Experiments</a><a href="#calc">Calculator</a><a href="#solve">Solve it</a><a href="#hear">Hear it</a><a href="#recap">Recap</a><a href="#deep">Go deeper</a><a href="#build">Build it</a><a href="#kit">Parts and faults</a><a href="#report">Report</a></nav>
 <div class="two"><div>
 <h1>How does a capacitor fill up?</h1>
 <p>A resistor (R) slows the current down. A capacitor (C) stores electric charge. Put them together and you get a circuit that takes its time. Flip the switch and watch.</p>
@@ -89,7 +91,8 @@ label{display:block;font-weight:700}[hidden]{display:none!important}label output
 <h3 style="margin-top:16px">Choose your parts</h3><div class="k" style="grid-template-columns:1fr 1fr;align-items:start"><div><label for="br">Resistor R<select id="br"><option value="100">100 Ω</option><option value="220">220 Ω</option><option value="470">470 Ω</option><option value="1000" selected>1 kΩ</option><option value="2200">2.2 kΩ</option><option value="4700">4.7 kΩ</option><option value="10000">10 kΩ</option><option value="22000">22 kΩ</option><option value="47000">47 kΩ</option><option value="100000">100 kΩ</option><option value="x">Other value…</option></select></label><label for="brx" hidden>Value in Ω<input id="brx" type="number" min="1" max="1000000" step="any" value="1500"></label></div><div><label for="bc">Capacitor C<select id="bc"><option value="1">1 nF</option><option value="2.2">2.2 nF</option><option value="4.7">4.7 nF</option><option value="10">10 nF</option><option value="15">15 nF</option><option value="22">22 nF</option><option value="47">47 nF</option><option value="100">100 nF</option><option value="220">220 nF</option><option value="470">470 nF</option><option value="1000" selected>1 µF</option><option value="2200">2.2 µF</option><option value="4700">4.7 µF</option><option value="10000">10 µF</option><option value="x">Other value…</option></select></label><label for="bcx" hidden>Value in nF<input id="bcx" type="number" min="0.1" max="100000" step="any" value="330"></label></div></div><div class="row"><button type="button" data-p="1000">1 kΩ and 1 µF</button><button type="button" data-p="15">TP13: 1 kΩ and 15 nF</button></div><div class="lcd" style="text-align:left;margin:6px 0 0"><span style="display:block;font:700 15px 'Nunito Sans',sans-serif">Theoretical time constant, τ = R × C</span><span id="tth" aria-live="polite"></span><span id="tth2" style="display:block;font:700 15px/1.4 'Nunito Sans',sans-serif"></span><span style="display:block;margin-top:10px;font:700 15px/1.4 'Nunito Sans',sans-serif">Theoretical time gap, Δt = arctan(2π × f × τ) ÷ (2π × f)</span><span id="tdt" aria-live="polite"></span><span id="tdt2" style="display:block;font:700 15px/1.4 'Nunito Sans',sans-serif"></span></div></div>
 <div class="box"><h3>Oscilloscope</h3><svg id="scr" viewBox="0 0 500 400" role="img" aria-label="Oscilloscope screen"></svg><p id="mt" aria-live="polite"></p>
 <div class="k"><label for="td">Time / div<select id="td"></select></label><label for="v1">CH1 V / div<select id="v1"><option>0.5</option><option>1</option><option selected>2</option><option>5</option></select></label><label for="v2">CH2 V / div<select id="v2"><option>0.1</option><option>0.2</option><option>0.5</option><option>1</option><option selected>2</option><option>5</option></select></label></div>
-<div class="row"><button id="auto" type="button">Auto set</button><button id="mark" type="button" aria-pressed="true">Show time gap</button><button id="meas" type="button" aria-pressed="false">Show measurements</button></div></div></div>
+<div class="row"><button id="auto" type="button">Auto set</button><button id="mark" type="button" aria-pressed="true">Show time gap</button><button id="meas" type="button" aria-pressed="false">Show measurements</button></div>
+<h3 style="margin-top:18px">Type the Δt you measured</h3><div class="fu"><label for="mdt" style="flex:1">Your Δt<input id="mdt" type="number" min="0" step="any" inputmode="decimal" placeholder="count squares × time / div"></label><label for="mdtu" style="flex:0 0 90px">Unit<select id="mdtu" style="width:100%"><option value="1e-6" selected>µs</option><option value="1e-3">ms</option><option value="1">s</option></select></label></div><div id="mres" aria-live="polite" style="margin-top:12px"></div></div></div>
 </section>
 
 <style>#phase svg{max-height:430px}</style>
@@ -140,6 +143,8 @@ label{display:block;font-weight:700}[hidden]{display:none!important}label output
 
 <style>.plan{display:grid;gap:6px}.plan div{display:flex;gap:14px;align-items:center}.plan i{font-style:normal;font-weight:700;background:var(--sun);border-radius:8px;padding:8px 10px;white-space:nowrap}</style>
 <section class="band soft"><h2>Running it in 90 minutes</h2><div class="plan" id="plan"></div></section>
+
+<section class="band sun" id="other2" hidden><div class="next"><div><h2>Ready for the next one?</h2><p>Add a coil and the voltage starts to bounce.</p></div><a class="go" href="rlc.html">Go to the RLC workshop →</a></div></section>
 
 <script>
 {
@@ -197,6 +202,11 @@ function bench(){
   let s='';for(let i=1;i<10;i++)s+=`<path d="M${i*50} 0V400" stroke="#5f8f84" opacity="${i==5?1:.45}"/>`;for(let i=1;i<8;i++)s+=`<path d="M0 ${i*50}H500" stroke="#5f8f84" opacity="${i==4?1:.45}"/>`;
   s+=`<path d="${tr(ch1,a)}" fill="none" stroke="#ffd02e" stroke-width="4"/><path d="${tr(ch2,c)}" fill="none" stroke="#6cd4ff" stroke-width="4"/><text x="10" y="22" style="fill:#ffd02e">CH1 generator</text><text x="10" y="390" style="fill:#6cd4ff">CH2 capacitor</text>`;
   if(S.mark&&S.w=='sine'){const x=X(b.dt),r=x>330;s+=`<rect x="250" y="150" width="${Math.max(2,x-250)}" height="100" fill="#ff7d9b" opacity=".4"/><path d="M250 140V260M${x} 140V260" stroke="#ff7d9b" stroke-width="3"/><text x="490" y="390" text-anchor="end" style="fill:#ffb3c4">Δt = ${fT(b.dt)}</text>`}
+  /* the gap typed by the student: phase, then tau and C worked back from it */
+  const m=$('mdt').value===''?NaN:$('mdt').value*$('mdtu').value,okm=S.w=='sine'&&m>0&&m<b.T/4;
+  if(okm&&X(m)<500)s+=`<path d="M${X(m)} 90V310" stroke="#fff" stroke-width="3" stroke-dasharray="6 5"/><text x="${X(m)+8}" y="105" style="fill:#fff">yours</text>`;
+  if(!okm)$('mres').innerHTML=`<p style="margin:0">${S.w!='sine'?'Choose the sine wave to use a time gap.':isNaN(m)?'Read the gap between the two curves where they cross the centre line going up, then type it here.':m<=0?'Δt must be above zero: the capacitor is late.':`Too long for this circuit. The capacitor is never more than a quarter of a period late, which is ${fT(b.T/4)} here. Check the unit.`}</p>`;
+  else{const w=TAU*S.f,t=Math.tan(w*m)/w,e=(m/b.dt-1)*100,ab=Math.abs(e);$('mres').innerHTML=`<div class="scroll"><table style="font-size:15px"><thead><tr><th></th><th>Yours</th><th>Theory</th></tr></thead><tbody>${[['Δt',fT(m),fT(b.dt)],['φ = −360° × f × Δt','−'+(360*S.f*m).toFixed(1)+'°','−'+b.phi.toFixed(1)+'°'],['τ = tan(2πfΔt) ÷ 2πf',fT(t),fT(b.tau)],['C = τ ÷ R',nameC(t/b.R*1e9),nameC(b.C*1e9)]].map(q=>`<tr>${q.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p style="margin:10px 0 0;font-weight:700">${ab<1?'Your Δt matches theory to within 1%.':`Your Δt is ${sig(ab,2)}% too ${e>0?'long':'short'}. ${ab<=10?'That is a good reading from a screen.':ab<=25?'Close. Zoom in with a smaller time / div and read again.':'Check the time / div setting and the unit.'}`}</p>`}
   if(S.mark&&S.w=='square'&&b.tau<b.T/2){const x=X(b.tau),y=200-ch2(b.tau,b)/c*50;s+=`<rect x="250" y="0" width="${Math.max(2,x-250)}" height="400" fill="#ff7d9b" opacity=".28"/><path d="M250 ${y}H${x}M${x} 0V400" stroke="#ff7d9b" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${x}" cy="${y}" r="7" fill="#ff7d9b"/><text x="490" y="390" text-anchor="end" style="fill:#ffb3c4">τ = ${fT(b.tau)}, 63% of the way</text>`}
   $('scr').innerHTML=s;
   const pk=peak(b);
@@ -230,7 +240,7 @@ function plots(b){
 /* keep one to ten periods on the screen when the frequency changes */
 const fit=()=>{const n=$('td').value*1e-5*S.f;if(n<1.2||n>10){auto();bench()}};
 $('bf').oninput=e=>{setF(10**e.target.value);fit()};$('pf').oninput=e=>{setF(10**e.target.value);auto();bench()};$('bn').oninput=e=>{if(+e.target.value>=.1){setF(+e.target.value,'bn');fit()}};$('bn').onchange=e=>{setF(+e.target.value);fit()};
-['be','td','v1','v2'].forEach(i=>$(i).oninput=bench);
+['be','td','v1','v2','mdt','mdtu'].forEach(i=>$(i).oninput=bench);
 ['br','bc','brx','bcx'].forEach(i=>$(i).oninput=()=>{S.pts=[];auto();bench()});
 all('[data-p]').forEach(x=>x.onclick=()=>{$('br').value=1000;$('bc').value=x.dataset.p;S.pts=[];setF(B().fc);auto();bench()});
 all('#wave button').forEach(x=>x.onclick=()=>{S.w=x.dataset.w;bench()});
@@ -292,7 +302,7 @@ const KEY='rc-workshop-v1',keep=()=>all('#exps input,#qs input,#tb input,#fs inp
 const load=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');keep().forEach(e=>{if(typeof d[e.id]=='string')e.value=d[e.id]})}catch{}all('[data-c]').forEach(b=>{if($(b.dataset.c).value!=='')b.click()});real()};
 load();document.addEventListener('input',()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries(keep().map(e=>[e.id,e.value]))))}catch{}});
 $('reset').onclick=()=>{try{localStorage.removeItem(KEY)}catch{}keep().forEach(e=>e.value=e.defaultValue);all('.ans output').forEach(o=>o.textContent='');done.clear();score();real()};
-if(location.protocol=='file:'||location.hostname.endsWith('.github.io'))$('other').hidden=false;
+if(location.protocol=='file:'||location.hostname.endsWith('.github.io'))$('other').hidden=$('other2').hidden=false;
 }
 
 
@@ -334,6 +344,7 @@ ${g.length?g.map(p=>`t = ${p[0]} s: measured ${p[1]} V, theory ${th(p[0]).toFixe
 
 4. Sine wave measurements${P.length?' (virtual bench)':''}
 ${P.length?P.map(p=>`f = ${fF(p.f)}: U/E = ${sig(p.g)}, phase shift = -${(+p.phi).toFixed(1)}°`).join('\n'):'No points recorded yet.'}
+${$('mdt').value?`Time gap I measured: ${$('mdt').value} ${$('mdtu').selectedOptions[0].text} at ${fF(S.f)}. Theory: ${fT(b.dt)}.`:''}
 
 5. Checking the formulas
 For the amplitude, plot (E/U)² against ω². Expected: a straight line starting at 1, with slope τ².
